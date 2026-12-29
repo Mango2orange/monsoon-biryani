@@ -1,14 +1,16 @@
+<!-- Ready to rename to index.html for GitHub Pages root deployment. Zero external dependencies. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d1522" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0d1522" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Monsoon Biryani: Storm Run — Endless Race Edition</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1522'/%3E%3Cpath d='M14 35c0 12 8 18 18 18s18-6 18-18H14z' fill='%23d97706' stroke='%23fde68a' stroke-width='2'/%3E%3Cellipse cx='32' cy='35' rx='18' ry='6' fill='%23fef3c7'/%3E%3Cpath d='M23 23c0-5 4-6 4-10M32 24c0-5 4-6 4-10M41 23c0-5 4-6 4-10' stroke='%23fff8e1' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
-  <title>Monsoon Biryani: Storm Run (PBR Chrome Edition)</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1522'/%3E%3Cpath d='M14 35c0 12 8 18 18 18s18-6 18-18H14z' fill='%23d97706' stroke='%23fde68a' stroke-width='2'/%3E%3Cellipse cx='32' cy='35' rx='18' ry='6' fill='%23fef3c7'/%3E%3Cpath d='M23 23c0-5 4-6 4-10M32 24c0-5 4-6 4-10M41 23c0-5 4-6 4-10' stroke='%23fff8e1' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <style>
     * {
       box-sizing: border-box;
@@ -22,9 +24,10 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background: #0d1522;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
@@ -32,11 +35,11 @@
 
     #game-root {
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
-      background: #101b2c;
+      background: #0f1b2a;
     }
 
     canvas#gameCanvas {
@@ -46,28 +49,28 @@
       touch-action: none;
     }
 
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 56%, rgba(4, 9, 17, 0.54) 100%);
+      z-index: 2;
+    }
+
     #error-banner {
       display: none;
       position: fixed;
-      top: 10px;
+      top: calc(10px + env(safe-area-inset-top, 0px));
       left: 10px;
       right: 10px;
       z-index: 9999;
       background: rgba(153, 27, 27, 0.96);
       color: #fef2f2;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 13px;
       border: 1px solid #f87171;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
       word-break: break-word;
-    }
-
-    #vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 56%, rgba(4, 9, 17, 0.56) 100%);
-      z-index: 2;
     }
 
     /* HUD */
@@ -99,7 +102,7 @@
       align-items: center;
       gap: 4px;
       flex: 1;
-      min-width: 150px;
+      min-width: 140px;
     }
 
     .pill {
@@ -109,11 +112,11 @@
       background: rgba(13, 21, 34, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 4px 9px;
+      font-size: 11px;
       font-weight: 700;
       color: #f8fafc;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
       white-space: nowrap;
@@ -128,52 +131,89 @@
       transform: scale(0.93);
     }
 
-    .aroma-bar-wrap {
+    .surge-meter {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: rgba(13, 21, 34, 0.78);
       border: 1px solid rgba(251, 191, 36, 0.42);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       font-size: 11px;
       font-weight: 800;
       color: #fef3c7;
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.22);
     }
 
-    .aroma-track {
-      width: clamp(68px, 16vw, 128px);
+    .surge-track {
+      width: clamp(60px, 14vw, 116px);
       height: 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.15);
       overflow: hidden;
     }
 
-    .aroma-fill {
+    .surge-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, #f59e0b, #fde047, #fb923c);
-      transition: width 0.12s linear;
+      transition: width 0.1s linear;
     }
 
-    #weather-pill.windy {
-      border-color: rgba(103, 232, 249, 0.6);
+    .pill.windy {
+      border-color: rgba(103, 232, 249, 0.65);
       color: #cffafe;
-      background: rgba(12, 74, 110, 0.78);
+      background: rgba(12, 74, 110, 0.8);
     }
 
-    /* Mobile Touch Controls */
+    .pill.tier {
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+
+    /* Toast banner */
+    #toast {
+      position: absolute;
+      top: calc(58px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 16;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.94), rgba(180, 83, 9, 0.94));
+      border: 1px solid #fef3c7;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Touch Controls */
     #touch-controls {
       display: none;
       pointer-events: none;
       position: absolute;
       bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-      left: calc(16px + env(safe-area-inset-left, 0px));
-      right: calc(16px + env(safe-area-inset-right, 0px));
+      left: calc(14px + env(safe-area-inset-left, 0px));
+      right: calc(14px + env(safe-area-inset-right, 0px));
       z-index: 14;
       justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .touch-right {
+      display: flex;
+      gap: 10px;
       align-items: flex-end;
     }
 
@@ -181,41 +221,56 @@
       pointer-events: auto;
       touch-action: none;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.45);
-      background: rgba(13, 21, 34, 0.54);
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      background: rgba(13, 21, 34, 0.56);
       color: #f8fafc;
       font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.7px;
+      font-size: 11px;
+      letter-spacing: 0.6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
       cursor: pointer;
     }
 
     .touch-btn .sym {
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1;
     }
 
     .touch-btn.duck {
-      width: 82px;
-      height: 82px;
+      width: 78px;
+      height: 78px;
     }
 
     .touch-btn.jump {
-      width: 92px;
-      height: 92px;
-      background: rgba(217, 119, 6, 0.52);
-      border-color: rgba(253, 230, 138, 0.8);
+      width: 88px;
+      height: 88px;
+      background: rgba(217, 119, 6, 0.54);
+      border-color: rgba(253, 230, 138, 0.85);
+    }
+
+    .touch-btn.surge {
+      width: 66px;
+      height: 66px;
+      background: rgba(14, 116, 144, 0.48);
+      border-color: rgba(103, 232, 249, 0.45);
+      opacity: 0.55;
+    }
+
+    .touch-btn.surge.ready {
+      opacity: 1;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(234, 88, 12, 0.92));
+      border-color: #fef3c7;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.72);
     }
 
     .touch-btn:active, .touch-btn.active {
-      transform: scale(0.92);
-      filter: brightness(1.22);
+      transform: scale(0.91);
+      filter: brightness(1.18);
     }
 
     /* Fullscreen Overlays */
@@ -228,129 +283,104 @@
       align-items: center;
       justify-content: center;
       padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
-      background: rgba(8, 13, 22, 0.48);
+      background: rgba(7, 12, 20, 0.46);
     }
 
     .card {
       width: 100%;
       max-width: 460px;
-      max-height: 94vh;
+      max-height: 92vh;
       overflow-y: auto;
       background: rgba(13, 21, 34, 0.86);
       border: 1px solid rgba(251, 191, 36, 0.36);
       border-radius: 22px;
-      padding: 20px 20px;
+      padding: 18px 18px;
       text-align: center;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
 
     .title-main {
-      font-size: clamp(25px, 6vw, 36px);
+      font-size: clamp(24px, 6vw, 35px);
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 50%, #ea580c 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       line-height: 1.08;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .title-tag {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       letter-spacing: 1.4px;
       color: #67e8f9;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .title-sub {
-      font-size: 13px;
+      font-size: 12px;
       color: #cbd5e1;
       line-height: 1.45;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .picker-label {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 1px;
       color: #94a3b8;
-      margin: 6px 0 7px;
-    }
-
-    .finish-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .finish-btn {
-      padding: 8px 6px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(30, 41, 59, 0.78);
-      color: #e2e8f0;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .finish-btn.active {
-      border-color: #fbbf24;
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.45), rgba(14, 116, 144, 0.45));
-      color: #fef3c7;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+      margin: 6px 0 6px;
     }
 
     .style-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
-    @media (max-width: 400px) {
+    @media (max-width: 390px) {
       .style-row {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    .style-btn {
-      padding: 8px 4px;
+    .style-btn, .finish-btn {
+      padding: 7px 4px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(30, 41, 59, 0.78);
+      background: rgba(30, 41, 59, 0.8);
       color: #e2e8f0;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .style-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
-      transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
-    .style-btn .s-ico {
-      font-size: 16px;
-      line-height: 1.1;
+    .finish-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
-    .style-btn:active {
-      transform: scale(0.94);
-    }
-
-    .style-btn.active {
-      border-color: #38bdf8;
-      background: linear-gradient(135deg, rgba(14, 116, 144, 0.58), rgba(217, 119, 6, 0.42));
+    .style-btn.active, .finish-btn.active {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.5), rgba(14, 116, 144, 0.45));
       color: #fef3c7;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.32);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.26);
     }
 
     .btn-primary {
@@ -358,33 +388,35 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      padding: 13px 18px;
+      padding: 13px 16px;
       border: none;
       border-radius: 14px;
       font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
       color: #fff;
       background: linear-gradient(135deg, #d97706 0%, #ea580c 58%, #b45309 100%);
-      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.42);
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.44);
       cursor: pointer;
       margin-bottom: 8px;
     }
 
-    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
 
     .btn-secondary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #f1f5f9;
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.82);
       cursor: pointer;
       margin-bottom: 8px;
     }
@@ -395,51 +427,63 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    .btn-row .btn-secondary { margin-bottom: 0; }
 
-    .scene-strip {
-      display: flex;
-      justify-content: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
+    .btn-row .btn-secondary {
+      margin-bottom: 0;
     }
 
-    .scene-pill-btn {
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.34);
-      background: rgba(30, 41, 59, 0.84);
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 900;
       color: #fde68a;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .hints {
+      font-size: 10px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-top: 4px;
     }
 
     .best-line {
       font-size: 11px;
       color: #fde68a;
-      margin-top: 4px;
       font-weight: 700;
-    }
-
-    .hints {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.45;
+      margin-top: 2px;
     }
 
     /* Intro Story Overlay */
     #story-overlay {
       display: none;
-      pointer-events: auto;
+      pointer-events: none;
       position: absolute;
       inset: 0;
-      z-index: 25;
+      z-index: 24;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
     }
 
     .story-top {
@@ -450,15 +494,15 @@
     }
 
     .story-badge {
-      background: rgba(13, 21, 34, 0.78);
-      border: 1px solid rgba(253, 230, 138, 0.38);
+      background: rgba(13, 21, 34, 0.8);
+      border: 1px solid rgba(253, 230, 138, 0.42);
       color: #fde68a;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.6px;
       text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     #btn-skip-story {
@@ -467,22 +511,23 @@
       color: #fff;
       border: 2px solid #fef3c7;
       border-radius: 999px;
-      padding: 10px 20px;
-      font-size: 14px;
+      padding: 10px 18px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
     }
 
     .story-bottom {
+      pointer-events: auto;
       width: 100%;
       max-width: 600px;
       margin: 0 auto;
-      background: rgba(12, 19, 32, 0.86);
-      border: 1px solid rgba(251, 191, 36, 0.38);
+      background: rgba(12, 19, 32, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.4);
       border-radius: 20px;
-      padding: 15px 18px;
+      padding: 14px 16px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
     }
 
@@ -492,7 +537,7 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     #story-progress-fill {
@@ -502,17 +547,17 @@
     }
 
     #story-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #fde68a;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     #story-caption {
-      font-size: 13px;
+      font-size: 12px;
       line-height: 1.5;
       color: #f1f5f9;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .story-controls {
@@ -524,83 +569,94 @@
 
     .story-dots {
       display: flex;
-      gap: 8px;
+      gap: 7px;
     }
 
     .story-dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       border: none;
       background: rgba(255, 255, 255, 0.28);
       cursor: pointer;
     }
-    .story-dot.active { background: #fbbf24; transform: scale(1.25); }
 
-    #btn-story-next {
-      width: auto;
-      min-width: 124px;
-      margin-bottom: 0;
-      padding: 9px 16px;
-      font-size: 13px;
+    .story-dot.active {
+      background: #fbbf24;
+      transform: scale(1.25);
     }
 
-    /* Scene 2–5 Milestone Bar */
+    /* Interactive Scenes Viewer Bar */
     #scene-bar {
       display: none;
       pointer-events: auto;
       position: absolute;
-      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
-      z-index: 22;
-      width: calc(100% - 26px);
-      max-width: 560px;
+      z-index: 25;
+      width: calc(100% - 24px);
+      max-width: 580px;
       background: rgba(12, 19, 32, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.4);
+      border: 1px solid rgba(251, 191, 36, 0.42);
       border-radius: 20px;
-      padding: 13px 16px;
+      padding: 12px 15px;
       text-align: center;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
     }
 
-    #scene-caption {
-      font-size: 13px;
-      color: #fef3c7;
-      line-height: 1.45;
-      margin-bottom: 10px;
-    }
-
-    .stats-row {
-      display: flex;
-      justify-content: space-around;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 8px;
-      margin: 0 0 10px;
-      font-size: 11px;
-      color: #cbd5e1;
-    }
-
-    .stat-val {
-      font-size: 16px;
+    #scene-title {
+      font-size: 14px;
       font-weight: 800;
-      color: #fbbf24;
+      color: #fde68a;
+      margin-bottom: 4px;
+    }
+
+    #scene-caption {
+      font-size: 12px;
+      color: #f1f5f9;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    #scene-door-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    #door-slider {
+      flex: 1;
+      accent-color: #f59e0b;
     }
 
     .scene-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
     }
 
     .scene-actions button {
-      width: auto;
-      min-width: 124px;
       margin-bottom: 0;
-      padding: 10px 15px;
-      font-size: 13px;
+      padding: 9px 8px;
+      font-size: 12px;
+    }
+
+    .record-badge {
+      display: none;
+      margin: 0 auto 8px;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
     }
   </style>
 </head>
@@ -609,27 +665,29 @@
     <canvas id="gameCanvas"></canvas>
     <div id="vignette"></div>
     <div id="error-banner"></div>
+    <div id="toast"></div>
 
-    <!-- Top HUD -->
+    <!-- Top Gameplay HUD -->
     <div id="hud">
       <div class="hud-group">
         <div class="pill" id="hud-dist">0m</div>
+        <div class="pill tier" id="hud-tier">T1</div>
         <div class="pill" id="hud-hearts">❤️❤️❤️</div>
-        <div class="pill" id="hud-homes">🏠 0</div>
-        <div class="pill" id="hud-stars">⭐ 0</div>
+        <div class="pill" id="hud-best">🏆 0m</div>
       </div>
       <div class="hud-center">
-        <div class="aroma-bar-wrap">
-          <span>🍛</span>
-          <div class="aroma-track"><div class="aroma-fill" id="aroma-fill"></div></div>
-          <span id="aroma-text">1000m</span>
+        <div class="surge-meter">
+          <span>✨</span>
+          <div class="surge-track"><div class="surge-fill" id="surge-fill"></div></div>
+          <span id="hud-stars">0</span>
         </div>
-        <div class="pill" id="weather-pill">⛈️ STORM · ⛅</div>
+        <div class="pill" id="hud-weather">🌧️ · ⛅</div>
       </div>
       <div class="hud-group">
-        <button class="pill" id="btn-style-hud" type="button" title="Change Player Style">👦 Classic</button>
-        <button class="pill" id="btn-weather" type="button" title="Cycle Weather Mode">🌦 AUTO</button>
-        <button class="pill" id="btn-mute" type="button" title="Toggle Audio">🔊</button>
+        <button class="pill" id="btn-style-hud" type="button" title="Switch Player Style">👦 Classic</button>
+        <button class="pill" id="btn-chrome-hud" type="button" title="Switch Chrome Finish">💧 Wet</button>
+        <button class="pill" id="btn-mute" type="button" title="Mute / Unmute">🔊</button>
+        <button class="pill" id="btn-haptics" type="button" title="Haptics">📳</button>
         <button class="pill" id="btn-pause" type="button" title="Pause">⏸</button>
       </div>
     </div>
@@ -640,49 +698,52 @@
         <span class="sym">⬇️</span>
         <span>DUCK</span>
       </button>
-      <button class="touch-btn jump" id="btn-jump" type="button">
-        <span class="sym">⬆️</span>
-        <span>JUMP</span>
-      </button>
+      <div class="touch-right">
+        <button class="touch-btn surge" id="btn-surge" type="button">
+          <span class="sym">✨</span>
+          <span>SURGE</span>
+        </button>
+        <button class="touch-btn jump" id="btn-jump" type="button">
+          <span class="sym">⬆️</span>
+          <span>JUMP</span>
+        </button>
+      </div>
     </div>
+
+    <!-- Title Overlay -->
+    <div class="overlay" id="title-overlay">
+      <div class="card">
+        <h1 class="title-main">MONSOON BIRYANI</h1>
+        <div class="title-tag">Storm Run · Endless Race Edition</div>
+        <p class="title-sub">Follow the golden biryani aroma trail endlessly through monsoon paddy fields, bridges, canals &amp; banyan forests.</p>
+
         <div class="picker-label">Player Style</div>
         <div class="style-row" id="title-style-row">
-          <button class="style-btn active" data-style="classic" type="button"><span class="s-ico">👦</span><span>Classic</span></button>
-          <button class="style-btn" data-style="raincoat" type="button"><span class="s-ico">🧥</span><span>Raincoat</span></button>
-          <button class="style-btn" data-style="kurta" type="button"><span class="s-ico">🧣</span><span>Kurta</span></button>
-          <button class="style-btn" data-style="runner" type="button"><span class="s-ico">⚡</span><span>Sprinter</span></button>
+          <button class="style-btn active" data-style="classic" type="button"><span>👦</span><span>Classic</span></button>
+          <button class="style-btn" data-style="raincoat" type="button"><span>🧥</span><span>Raincoat</span></button>
+          <button class="style-btn" data-style="kurta" type="button"><span>🧣</span><span>Kurta</span></button>
+          <button class="style-btn" data-style="sprinter" type="button"><span>⚡</span><span>Sprinter</span></button>
         </div>
 
-        <div class="picker-label">Character Chrome Finish</div>
+        <div class="picker-label">PBR Chrome Finish</div>
         <div class="finish-row" id="title-finish-row">
-          <button class="finish-btn active" data-finish="wet" type="button">Wet Chrome Tee</button>
+          <button class="finish-btn active" data-finish="wet" type="button">Wet Chrome</button>
           <button class="finish-btn" data-finish="liquid" type="button">Liquid Chrome</button>
           <button class="finish-btn" data-finish="copper" type="button">Copper-Gold</button>
         </div>
 
-        <button class="btn-primary" id="btn-start" type="button">START GAME</button>
+        <button class="btn-primary" id="btn-start-race" type="button">START RACE</button>
         <div class="btn-row">
-          <button class="btn-secondary" id="btn-watch-story" type="button">📖 WATCH STORY</button>
-          <button class="btn-secondary" id="btn-quick-run" type="button">⚡ QUICK RUN</button>
+          <button class="btn-secondary" id="btn-quick-race" type="button">⚡ QUICK RACE</button>
+          <button class="btn-secondary" id="btn-open-scenes" type="button">🎬 SCENES</button>
         </div>
 
-        <div class="picker-label">Watch Scenes (1&ndash;5)</div>
-        <div class="scene-strip">
-          <button class="scene-pill-btn" data-scene="1" type="button">1. Run</button>
-          <button class="scene-pill-btn" data-scene="2" type="button">2. Door</button>
-          <button class="scene-pill-btn" data-scene="3" type="button">3. Kitchen</button>
-          <button class="scene-pill-btn" data-scene="4" type="button">4. Smile</button>
-          <button class="scene-pill-btn" data-scene="5" type="button">5. Biryani</button>
-        </div>
-
-        <div class="best-line" id="title-best">Best: 0m · Homes: 0</div>
-        <div class="hints">
-          Mobile: DUCK / JUMP buttons or swipe &uarr;/&darr; &bull; Desktop: <b>Space/&uarr;/W</b> Jump &amp; Get Up, <b>&darr;/S</b> Duck, <b>P</b> Pause, <b>M</b> Mute
-        </div>
+        <div class="best-line" id="title-best">Best Distance: 0m</div>
+        <div class="hints">Space / ↑ / W: Jump &amp; Get Up · ↓ / S: Duck · Shift / E: Aroma Surge · P: Pause · M: Mute</div>
       </div>
     </div>
 
-    <!-- 4-Panel Intro Story -->
+    <!-- 4-Panel Intro Story Overlay -->
     <div id="story-overlay">
       <div class="story-top">
         <div class="story-badge" id="story-badge">Story 1 / 4</div>
@@ -690,8 +751,8 @@
       </div>
       <div class="story-bottom">
         <div class="story-progress-track"><div id="story-progress-fill"></div></div>
-        <div id="story-title">Dark Monsoon Clouds</div>
-        <div id="story-caption">Dark storm clouds gather over the emerald Indian village paddy fields — the boy rushes barefoot toward home before the storm breaks.</div>
+        <div id="story-title">Heavy Monsoon Clouds</div>
+        <div id="story-caption"></div>
         <div class="story-controls">
           <div class="story-dots" id="story-dots">
             <button class="story-dot active" data-slide="0" type="button" aria-label="Slide 1"></button>
@@ -699,29 +760,34 @@
             <button class="story-dot" data-slide="2" type="button" aria-label="Slide 3"></button>
             <button class="story-dot" data-slide="3" type="button" aria-label="Slide 4"></button>
           </div>
-          <button class="btn-primary" id="btn-story-next" type="button">NEXT &raquo;</button>
+          <button class="btn-primary" id="btn-story-next" type="button" style="width:auto;min-width:120px;margin-bottom:0;padding:9px 16px;font-size:13px;">NEXT &raquo;</button>
         </div>
       </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div class="overlay" id="pause-overlay">
+      <div class="card">
+        <div class="title-main" style="font-size:26px;margin-bottom:8px;">PAUSED</div>
         <div class="picker-label">Player Style</div>
         <div class="style-row" id="pause-style-row">
-          <button class="style-btn active" data-style="classic" type="button"><span class="s-ico">👦</span><span>Classic</span></button>
-          <button class="style-btn" data-style="raincoat" type="button"><span class="s-ico">🧥</span><span>Raincoat</span></button>
-          <button class="style-btn" data-style="kurta" type="button"><span class="s-ico">🧣</span><span>Kurta</span></button>
-          <button class="style-btn" data-style="runner" type="button"><span class="s-ico">⚡</span><span>Sprinter</span></button>
+          <button class="style-btn active" data-style="classic" type="button"><span>👦</span><span>Classic</span></button>
+          <button class="style-btn" data-style="raincoat" type="button"><span>🧥</span><span>Raincoat</span></button>
+          <button class="style-btn" data-style="kurta" type="button"><span>🧣</span><span>Kurta</span></button>
+          <button class="style-btn" data-style="sprinter" type="button"><span>⚡</span><span>Sprinter</span></button>
         </div>
-
-        <div class="picker-label">Character Chrome Finish</div>
+        <div class="picker-label">PBR Chrome Finish</div>
         <div class="finish-row" id="pause-finish-row">
-          <button class="finish-btn active" data-finish="wet" type="button">Wet Chrome Tee</button>
+          <button class="finish-btn active" data-finish="wet" type="button">Wet Chrome</button>
           <button class="finish-btn" data-finish="liquid" type="button">Liquid Chrome</button>
           <button class="finish-btn" data-finish="copper" type="button">Copper-Gold</button>
         </div>
         <button class="btn-primary" id="btn-resume" type="button">RESUME</button>
-        <button class="btn-secondary" id="btn-pause-weather" type="button">Weather Mode: AUTO</button>
         <div class="btn-row">
-          <button class="btn-secondary" id="btn-restart-pause" type="button">RESTART</button>
-          <button class="btn-secondary" id="btn-menu-pause" type="button">MENU</button>
+          <button class="btn-secondary" id="btn-pause-scenes" type="button">🎬 SCENES</button>
+          <button class="btn-secondary" id="btn-pause-restart" type="button">↻ RESTART</button>
         </div>
+        <button class="btn-secondary" id="btn-pause-title" type="button" style="margin-bottom:0;">TITLE SCREEN</button>
       </div>
     </div>
 
@@ -729,33 +795,37 @@
     <div class="overlay" id="gameover-overlay">
       <div class="card">
         <div class="title-main" style="font-size:26px;">STORM DELAY</div>
-        <div class="title-sub" id="go-reason">The monsoon trail proved slippery!</div>
-        <div class="stats-row">
-          <div><div>Distance</div><div class="stat-val" id="go-dist">0m</div></div>
-          <div><div>Homes</div><div class="stat-val" id="go-homes">0</div></div>
-          <div><div>Stars</div><div class="stat-val" id="go-stars">0</div></div>
-          <div><div>Best</div><div class="stat-val" id="go-best">0m</div></div>
+        <div class="record-badge" id="go-record">🏆 NEW RECORD!</div>
+        <p class="title-sub" id="go-reason" style="margin-bottom:8px;">The monsoon trail got slippery!</p>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="stat-val" id="go-dist">0m</div><div class="stat-lbl">Distance</div></div>
+          <div class="stat-box"><div class="stat-val" id="go-best">0m</div><div class="stat-lbl">Best</div></div>
+          <div class="stat-box"><div class="stat-val" id="go-stars">0</div><div class="stat-lbl">Stars</div></div>
+          <div class="stat-box"><div class="stat-val" id="go-biome">Paddy</div><div class="stat-lbl">Biome</div></div>
+          <div class="stat-box"><div class="stat-val" id="go-slips">0</div><div class="stat-lbl">Slips Rec.</div></div>
+          <div class="stat-box"><div class="stat-val" id="go-surges">0</div><div class="stat-lbl">Surges</div></div>
         </div>
-        <button class="btn-primary" id="btn-retry" type="button">TRY AGAIN</button>
+        <button class="btn-primary" id="btn-race-again" type="button">RACE AGAIN</button>
         <div class="btn-row">
-          <button class="btn-secondary" id="btn-go-story" type="button">INTRO STORY</button>
-          <button class="btn-secondary" id="btn-go-menu" type="button">MENU</button>
+          <button class="btn-secondary" id="btn-go-scenes" type="button">🎬 SCENES</button>
+          <button class="btn-secondary" id="btn-go-title" type="button">TITLE</button>
         </div>
       </div>
     </div>
 
-    <!-- Scene 2–5 & 1000m Home Milestone Bar -->
+    <!-- Interactive 5-Scene Viewer Bar -->
     <div id="scene-bar">
-      <div class="stats-row" id="scene-stats" style="display:none;">
-        <div><div>Distance</div><div class="stat-val" id="ms-dist">1000m</div></div>
-        <div><div>Home #</div><div class="stat-val" id="ms-home">1</div></div>
-        <div><div>Stars</div><div class="stat-val" id="ms-stars">0</div></div>
-        <div><div>Bonus</div><div class="stat-val">+1 ❤️</div></div>
-      </div>
+      <div id="scene-title">Scene 1: Paddy Field Sprint</div>
       <div id="scene-caption"></div>
+      <div id="scene-door-wrap">
+        <span>Closed</span>
+        <input id="door-slider" type="range" min="0" max="100" value="0" aria-label="Push wooden door open" />
+        <span>Open</span>
+      </div>
       <div class="scene-actions">
-        <button class="btn-primary" id="btn-scene-next" type="button">CONTINUE</button>
-        <button class="btn-secondary" id="btn-scene-menu" type="button">REPLAY SCENES / MENU</button>
+        <button class="btn-secondary" id="btn-scene-prev" type="button">« PREV</button>
+        <button class="btn-secondary" id="btn-scene-close" type="button">CLOSE</button>
+        <button class="btn-primary" id="btn-scene-next" type="button">NEXT »</button>
       </div>
     </div>
   </div>
@@ -765,13 +835,13 @@
       'use strict';
 
       /* ---------------------------------------------------------------------
-         1. STARTUP SAFETY, STORAGE & CROSS-BROWSER HELPERS
+         1. SAFE WRAPPERS & CROSS-BROWSER HELPERS
       --------------------------------------------------------------------- */
       var errorBanner = document.getElementById('error-banner');
       function showError(msg) {
         if (!errorBanner) return;
         errorBanner.style.display = 'block';
-        errorBanner.textContent = 'Runtime Error: ' + msg;
+        errorBanner.textContent = 'Runtime error: ' + msg;
       }
 
       function safeGet(key, fallback) {
@@ -787,7 +857,9 @@
         try { window.localStorage.setItem(key, String(val)); } catch (e) {}
       }
 
+      var hapticsOn = safeGet('mb_endless_haptics', '1') === '1';
       function safeVibrate(pattern) {
+        if (!hapticsOn) return;
         try {
           if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
         } catch (e) {}
@@ -804,43 +876,36 @@
         ctx.closePath();
       }
 
-      function safeLinGrad(ctx, x0, y0, x1, y1, stops) {
+      function linGrad(ctx, x0, y0, x1, y1, stops) {
         try {
           var g = ctx.createLinearGradient(x0, y0, x1, y1);
           for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
           return g;
-        } catch (e) {
-          return stops[0][1];
-        }
+        } catch (e) { return stops[0][1]; }
       }
 
-      function safeRadGrad(ctx, x0, y0, r0, x1, y1, r1, stops) {
+      function radGrad(ctx, x0, y0, r0, x1, y1, r1, stops) {
         try {
           var g = ctx.createRadialGradient(x0, y0, Math.max(0, r0), x1, y1, Math.max(1, r1));
           for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
           return g;
-        } catch (e) {
-          return stops[stops.length - 1][1];
-        }
+        } catch (e) { return stops[stops.length - 1][1]; }
       }
 
       /* ---------------------------------------------------------------------
-         2. PROCEDURAL WEB AUDIO API ENGINE (STORM, HOWLING WIND, MUD, CHIMES)
+         2. PROCEDURAL WEB AUDIO API ENGINE
       --------------------------------------------------------------------- */
       var Sound = {
         ctx: null,
         ready: false,
-        muted: safeGet('mb_pbr_muted', '0') === '1',
-        rainLowGain: null,
-        rainHighGain: null,
+        muted: safeGet('mb_endless_muted', '0') === '1',
+        rainGain: null,
         windGain: null,
         windBP: null,
-        windLFO1: null,
-        windLFO2: null,
 
         init: function () {
           if (this.ready) {
-            try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {}
+            this.resume();
             return;
           }
           try {
@@ -857,51 +922,34 @@
               b0 = 0.997 * b0 + w * 0.029;
               b1 = 0.985 * b1 + w * 0.032;
               b2 = 0.950 * b2 + w * 0.048;
-              d[i] = (b0 + b1 + b2 + w * 0.16) * 0.72;
+              d[i] = (b0 + b1 + b2 + w * 0.14) * 0.72;
             }
 
-            // Rain low roar
-            var rLowSrc = this.ctx.createBufferSource();
-            rLowSrc.buffer = buf; rLowSrc.loop = true;
-            var rLowF = this.ctx.createBiquadFilter();
-            rLowF.type = 'lowpass'; rLowF.frequency.value = 520;
-            this.rainLowGain = this.ctx.createGain();
-            this.rainLowGain.gain.value = 0;
-            rLowSrc.connect(rLowF); rLowF.connect(this.rainLowGain); this.rainLowGain.connect(this.ctx.destination);
-            rLowSrc.start();
+            // Rain bed
+            var rSrc = this.ctx.createBufferSource();
+            rSrc.buffer = buf; rSrc.loop = true;
+            var rF = this.ctx.createBiquadFilter();
+            rF.type = 'lowpass'; rF.frequency.value = 1100;
+            this.rainGain = this.ctx.createGain();
+            this.rainGain.gain.value = 0;
+            rSrc.connect(rF); rF.connect(this.rainGain); this.rainGain.connect(this.ctx.destination);
+            rSrc.start();
 
-            // Rain crisp high patter
-            var rHighSrc = this.ctx.createBufferSource();
-            rHighSrc.buffer = buf; rHighSrc.loop = true;
-            var rHighF = this.ctx.createBiquadFilter();
-            rHighF.type = 'bandpass'; rHighF.frequency.value = 2600; rHighF.Q.value = 0.65;
-            this.rainHighGain = this.ctx.createGain();
-            this.rainHighGain.gain.value = 0;
-            rHighSrc.connect(rHighF); rHighF.connect(this.rainHighGain); this.rainHighGain.connect(this.ctx.destination);
-            rHighSrc.start();
-
-            // Howling sweeping wind (dual LFO bandpass sweep 280Hz <-> 1100Hz)
-            var windSrc = this.ctx.createBufferSource();
-            windSrc.buffer = buf; windSrc.loop = true;
+            // Howling wind bed
+            var wSrc = this.ctx.createBufferSource();
+            wSrc.buffer = buf; wSrc.loop = true;
             this.windBP = this.ctx.createBiquadFilter();
             this.windBP.type = 'bandpass';
-            this.windBP.frequency.value = 520;
+            this.windBP.frequency.value = 500;
             this.windBP.Q.value = 3.2;
-
-            var lfo1 = this.ctx.createOscillator();
-            lfo1.type = 'sine'; lfo1.frequency.value = 0.16;
-            var lfo1G = this.ctx.createGain(); lfo1G.gain.value = 290;
-            lfo1.connect(lfo1G); lfo1G.connect(this.windBP.frequency); lfo1.start();
-
-            var lfo2 = this.ctx.createOscillator();
-            lfo2.type = 'sine'; lfo2.frequency.value = 0.07;
-            var lfo2G = this.ctx.createGain(); lfo2G.gain.value = 180;
-            lfo2.connect(lfo2G); lfo2G.connect(this.windBP.frequency); lfo2.start();
-
+            var lfo = this.ctx.createOscillator();
+            lfo.type = 'sine'; lfo.frequency.value = 0.15;
+            var lfoG = this.ctx.createGain(); lfoG.gain.value = 260;
+            lfo.connect(lfoG); lfoG.connect(this.windBP.frequency); lfo.start();
             this.windGain = this.ctx.createGain();
             this.windGain.gain.value = 0;
-            windSrc.connect(this.windBP); this.windBP.connect(this.windGain); this.windGain.connect(this.ctx.destination);
-            windSrc.start();
+            wSrc.connect(this.windBP); this.windBP.connect(this.windGain); this.windGain.connect(this.ctx.destination);
+            wSrc.start();
 
             this.ready = true;
           } catch (e) {
@@ -909,28 +957,33 @@
           }
         },
 
-        setMuted: function (m) {
-          this.muted = m;
-          safeSet('mb_pbr_muted', m ? '1' : '0');
-          if (m) this.updateAmbience('DRIZZLE', 0, false);
+        resume: function () {
+          try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {}
         },
 
-        updateAmbience: function (weatherName, scale, active) {
-          if (!this.ready || !this.ctx || !this.rainLowGain) return;
+        suspend: function () {
+          try { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); } catch (e) {}
+        },
+
+        setMuted: function (m) {
+          this.muted = m;
+          safeSet('mb_endless_muted', m ? '1' : '0');
+          if (m) this.updateAmbience('RAIN', false);
+        },
+
+        updateAmbience: function (weather, active) {
+          if (!this.ready || !this.ctx || !this.rainGain) return;
           try {
             var now = this.ctx.currentTime;
             if (this.muted || !active) {
-              this.rainLowGain.gain.setTargetAtTime(0, now, 0.12);
-              this.rainHighGain.gain.setTargetAtTime(0, now, 0.12);
-              this.windGain.gain.setTargetAtTime(0, now, 0.12);
+              this.rainGain.gain.setTargetAtTime(0, now, 0.15);
+              this.windGain.gain.setTargetAtTime(0, now, 0.15);
               return;
             }
-            var rL = weatherName === 'STORM' ? 0.18 : weatherName === 'WIND' ? 0.09 : 0.06;
-            var rH = weatherName === 'STORM' ? 0.11 : weatherName === 'WIND' ? 0.07 : 0.04;
-            var wG = weatherName === 'WIND' ? 0.22 : weatherName === 'STORM' ? 0.09 : 0.015;
-            this.rainLowGain.gain.setTargetAtTime(rL * scale, now, 0.28);
-            this.rainHighGain.gain.setTargetAtTime(rH * scale, now, 0.28);
-            this.windGain.gain.setTargetAtTime(wG * scale, now, 0.35);
+            var rLvl = weather === 'STORM' ? 0.22 : weather === 'WIND' ? 0.12 : 0.11;
+            var wLvl = weather === 'WIND' ? 0.2 : weather === 'STORM' ? 0.08 : 0.02;
+            this.rainGain.gain.setTargetAtTime(rLvl, now, 0.3);
+            this.windGain.gain.setTargetAtTime(wLvl, now, 0.35);
           } catch (e) {}
         },
 
@@ -942,15 +995,15 @@
             var g = this.ctx.createGain();
             osc.type = type || 'sine';
             osc.frequency.setValueAtTime(freq, now);
-            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slideTo), now + dur);
             g.gain.setValueAtTime(vol || 0.1, now);
             g.gain.exponentialRampToValueAtTime(0.001, now + dur);
             osc.connect(g); g.connect(this.ctx.destination);
-            osc.start(now); osc.stop(now + dur + 0.03);
+            osc.start(now); osc.stop(now + dur + 0.04);
           } catch (e) {}
         },
 
-        noiseBurst: function (dur, freq, q, vol) {
+        noise: function (dur, freq, q, vol) {
           if (this.muted || !this.ready || !this.ctx) return;
           try {
             var sr = this.ctx.sampleRate || 44100;
@@ -958,86 +1011,97 @@
             var buf = this.ctx.createBuffer(1, len, sr);
             var d = buf.getChannelData(0);
             for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-            var src = this.ctx.createBufferSource();
-            src.buffer = buf;
-            var flt = this.ctx.createBiquadFilter();
-            flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q || 1.2;
+            var src = this.ctx.createBufferSource(); src.buffer = buf;
+            var flt = this.ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q || 1;
             var g = this.ctx.createGain(); g.gain.value = vol || 0.1;
             src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
             src.start();
           } catch (e) {}
         },
 
-        splash: function () { this.noiseBurst(0.16, 1200, 0.9, 0.12); },
-        mudSkid: function () { this.noiseBurst(0.32, 420, 2.2, 0.18); this.tone(180, 0.28, 'sawtooth', 0.07, 92); },
-        mudSplat: function () { this.noiseBurst(0.24, 240, 1.4, 0.22); this.tone(105, 0.22, 'triangle', 0.16, 42); },
-        jump: function (dbl) { this.tone(dbl ? 300 : 195, 0.14, 'triangle', 0.12, dbl ? 560 : 400); },
-        getUp: function () { this.tone(240, 0.16, 'triangle', 0.1, 480); },
-        doorCreak: function () { this.tone(145, 0.48, 'sawtooth', 0.07, 88); },
+        step: function () { this.noise(0.05, 420 + Math.random() * 140, 1.3, 0.045); },
+        splash: function () { this.noise(0.16, 1300, 0.9, 0.13); },
+        mudSkid: function () { this.noise(0.28, 390, 2.1, 0.17); this.tone(175, 0.25, 'sawtooth', 0.06, 90); },
+        mudFall: function () { this.noise(0.22, 240, 1.3, 0.2); this.tone(110, 0.2, 'triangle', 0.15, 44); },
+        jump: function (dbl) { this.tone(dbl ? 310 : 195, 0.14, 'triangle', 0.12, dbl ? 560 : 410); },
+        duck: function () { this.noise(0.16, 620, 0.8, 0.09); },
+        thud: function () { this.tone(130, 0.22, 'sine', 0.24, 42); this.splash(); },
+        doorCreak: function () { this.tone(140, 0.42, 'sawtooth', 0.07, 92); },
         thunder: function () {
-          // Sharp crack + delayed rolling sub-bass echo
-          this.noiseBurst(0.22, 1600, 0.8, 0.18);
+          this.noise(0.22, 1600, 0.8, 0.16);
           var self = this;
           setTimeout(function () {
-            self.tone(68, 1.4, 'sawtooth', 0.13, 28);
-            self.noiseBurst(1.1, 140, 0.7, 0.16);
-          }, 160);
+            self.tone(66, 1.3, 'sawtooth', 0.12, 28);
+            self.noise(1.1, 130, 0.7, 0.15);
+          }, 150);
         },
         chime: function (idx) {
-          // Raga Bhupali pentatonic chimes
           var scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
-          this.tone(scale[Math.abs(idx) % scale.length], 0.58, 'sine', 0.11);
+          this.tone(scale[Math.abs(idx) % scale.length], 0.55, 'sine', 0.11);
+        },
+        surgeChord: function () {
+          var self = this;
+          [0, 2, 3, 5].forEach(function (n, idx) {
+            setTimeout(function () { self.chime(n); }, idx * 80);
+          });
         }
       };
 
       /* ---------------------------------------------------------------------
-         3. DATA, CONSTANTS & UI REFS
+         3. DATA & CONSTANTS
       --------------------------------------------------------------------- */
       var STORY_SLIDES = [
         {
-          title: 'Dark Monsoon Clouds',
-          caption: 'Dark storm clouds gather over the emerald Indian village paddy fields \u2014 the boy rushes barefoot toward home before the storm breaks.'
+          title: 'Heavy Monsoon Clouds',
+          caption: 'Heavy monsoon clouds burst over the Indian village paddy fields as the boy splashes joyfully barefoot through the rain.'
+        },
+        {
+          title: 'Wind, Thunder & Mud',
+          caption: 'A cool headwind sweeps the fields, and thunder rumbles while puddles deepen into slippery mud traps along the road home.'
         },
         {
           title: 'Golden Scent of Biryani',
-          caption: 'Across bridges, canals, and misty forest paths, swirling golden-saffron biryani aroma drifts through the heavy rain, calling him home.'
+          caption: 'Through the pouring rain, a glorious saffron-and-cardamom biryani aroma curls from the distant brick house’s glowing amber lantern.'
         },
         {
-          title: 'Storm, Wind & Slick Mud',
-          caption: 'Careful of slick mud patches that make you slip, howling headwinds that slow you down, and gaps along the trail \u2014 follow the scent every 1,000m!'
-        },
-        {
-          title: 'Home Ahead',
-          caption: 'Warm terracotta-tiled brick house ahead \u2014 Mom waits with a steaming copper pot of chicken biryani!'
+          title: 'The Endless Race',
+          caption: 'Grinning wide in the storm, the boy sprints straight toward the endless village path — chasing that unmistakable smell of Mom’s biryani!'
         }
       ];
 
-      var BIOMES = [
-        { name: 'Paddy Fields', top: '#583d2e', bot: '#2f1e15' },
-        { name: 'Wooden Bridges', top: '#784e2e', bot: '#3d2412' },
-        { name: 'Flooded Canals', top: '#57534e', bot: '#262320' },
-        { name: 'Monsoon Forest', top: '#31422e', bot: '#182116' }
+      var SCENES_META = [
+        { title: 'Scene 1: Paddy Field Sprint', caption: 'Barefoot along the glistening muddy path through emerald paddy fields in heavy pouring rain.' },
+        { title: 'Scene 2: The Brick House Door', caption: 'On the damp stone veranda beneath the terracotta roof — drag the slider or tap the door to spill golden light!' },
+        { title: 'Scene 3: Warm Kitchen Reveal', caption: 'Cool slate-blue rain behind him as Mom smiles in her teal & maroon zari-bordered saree holding a steaming copper biryani pot.' },
+        { title: 'Scene 4: Happily Shocked Close-Up', caption: 'Wide-eyed, open-mouthed delighted grin glistening with raindrops in warm kitchen rim-lighting.' },
+        { title: 'Scene 5: Steaming Copper Biryani', caption: 'Authentic chicken biryani in a hammered copper pot by the rain-streaked window. Tap the pot for extra steam!' }
       ];
 
-      var WEATHER_ORDER = ['DRIZZLE', 'STORM', 'WIND'];
-      var WEATHER_MODES = ['AUTO', 'STORM', 'WIND', 'DRIZZLE'];
+      var BIOMES = [
+        { name: 'Paddy', full: 'Paddy Fields', top: '#5a3d2b', bot: '#281810', accent: '#15803d' },
+        { name: 'Bridge', full: 'Village Bridges', top: '#784e2e', bot: '#3b2312', accent: '#92400e' },
+        { name: 'Canal', full: 'Monsoon Canals', top: '#57534e', bot: '#24211e', accent: '#4d7c0f' },
+        { name: 'Forest', full: 'Banyan Forest', top: '#31422e', bot: '#161f14', accent: '#166534' }
+      ];
+
+      var TIMES = [
+        { name: 'Day', icon: '⛅', top: '#2b475e', bot: '#56758c', chromeTop: '#93b4cc', chromeBot: '#2f4b5e' },
+        { name: 'Dusk', icon: '🌇', top: '#3b2449', bot: '#c9744d', chromeTop: '#f5b07e', chromeBot: '#462642' },
+        { name: 'Night', icon: '🌙', top: '#090f24', bot: '#1b2c4c', chromeTop: '#647ca8', chromeBot: '#0f172a' },
+        { name: 'Dawn', icon: '🌅', top: '#2a4768', bot: '#d49a89', chromeTop: '#f3d0c3', chromeBot: '#2c4a6b' }
+      ];
 
       var PLAYER_STYLES = [
         { id: 'classic', label: '👦 Classic' },
         { id: 'raincoat', label: '🧥 Raincoat' },
         { id: 'kurta', label: '🧣 Kurta' },
-        { id: 'runner', label: '⚡ Sprinter' }
+        { id: 'sprinter', label: '⚡ Sprinter' }
       ];
 
-      var TIMES = [
-        { name: 'Day', icon: '⛅', top: '#2c465e', bot: '#56728a', chromeTop: '#8aaec6', chromeBot: '#2f4b5e' },
-        { name: 'Dusk', icon: '🌇', top: '#3c254a', bot: '#c8734b', chromeTop: '#f5b07e', chromeBot: '#462642' },
-        { name: 'Night', icon: '🌙', top: '#090f24', bot: '#1c2b4a', chromeTop: '#647ca8', chromeBot: '#0f172a' },
-        { name: 'Dawn', icon: '🌅', top: '#2b4768', bot: '#d49a89', chromeTop: '#f3d0c3', chromeBot: '#2c4a6b' }
-      ];
-
-      var HOME_INTERVAL = 1000;
-      var SLIDE_DURATION = 5.8;
+      var FINISH_LABELS = { wet: '💧 Wet', liquid: '🪞 Liquid', copper: '🟠 Copper' };
+      var FINISH_ORDER = ['wet', 'liquid', 'copper'];
+      var WEATHER_ORDER = ['RAIN', 'STORM', 'WIND'];
+      var TIER_MARKS = [0, 350, 800, 1400, 2200, 3200];
 
       var canvas = document.getElementById('gameCanvas');
       var ctx = canvas.getContext('2d');
@@ -1045,18 +1109,21 @@
       var ui = {
         hud: document.getElementById('hud'),
         dist: document.getElementById('hud-dist'),
+        tier: document.getElementById('hud-tier'),
         hearts: document.getElementById('hud-hearts'),
-        homes: document.getElementById('hud-homes'),
+        best: document.getElementById('hud-best'),
+        surgeFill: document.getElementById('surge-fill'),
         stars: document.getElementById('hud-stars'),
-        aromaFill: document.getElementById('aroma-fill'),
-        aromaText: document.getElementById('aroma-text'),
-        weatherPill: document.getElementById('weather-pill'),
+        weather: document.getElementById('hud-weather'),
         btnStyleHud: document.getElementById('btn-style-hud'),
-        btnWeather: document.getElementById('btn-weather'),
+        btnChromeHud: document.getElementById('btn-chrome-hud'),
         btnMute: document.getElementById('btn-mute'),
+        btnHaptics: document.getElementById('btn-haptics'),
         btnPause: document.getElementById('btn-pause'),
+        toast: document.getElementById('toast'),
         touchControls: document.getElementById('touch-controls'),
         btnDuck: document.getElementById('btn-duck'),
+        btnSurge: document.getElementById('btn-surge'),
         btnJump: document.getElementById('btn-jump'),
         titleOverlay: document.getElementById('title-overlay'),
         titleBest: document.getElementById('title-best'),
@@ -1065,305 +1132,201 @@
         storyFill: document.getElementById('story-progress-fill'),
         storyTitle: document.getElementById('story-title'),
         storyCaption: document.getElementById('story-caption'),
-        btnStoryNext: document.getElementById('btn-story-next'),
         storyDots: document.querySelectorAll('.story-dot'),
         pauseOverlay: document.getElementById('pause-overlay'),
-        pauseStats: document.getElementById('pause-stats'),
-        btnPauseWeather: document.getElementById('btn-pause-weather'),
         gameoverOverlay: document.getElementById('gameover-overlay'),
+        goRecord: document.getElementById('go-record'),
         goReason: document.getElementById('go-reason'),
         goDist: document.getElementById('go-dist'),
-        goHomes: document.getElementById('go-homes'),
-        goStars: document.getElementById('go-stars'),
         goBest: document.getElementById('go-best'),
+        goStars: document.getElementById('go-stars'),
+        goBiome: document.getElementById('go-biome'),
+        goSlips: document.getElementById('go-slips'),
+        goSurges: document.getElementById('go-surges'),
         sceneBar: document.getElementById('scene-bar'),
-        sceneStats: document.getElementById('scene-stats'),
+        sceneTitle: document.getElementById('scene-title'),
         sceneCaption: document.getElementById('scene-caption'),
-        msDist: document.getElementById('ms-dist'),
-        msHome: document.getElementById('ms-home'),
-        msStars: document.getElementById('ms-stars'),
-        btnSceneNext: document.getElementById('btn-scene-next'),
-        btnSceneMenu: document.getElementById('btn-scene-menu')
+        sceneDoorWrap: document.getElementById('scene-door-wrap'),
+        doorSlider: document.getElementById('door-slider'),
+        btnScenePrev: document.getElementById('btn-scene-prev'),
+        btnSceneNext: document.getElementById('btn-scene-next')
       };
 
-      var W = 800, H = 500, groundY = 390;
+      // Subtle offscreen procedural film grain tile
+      var grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 96; grainCanvas.height = 96;
+      var gctx = grainCanvas.getContext('2d');
+      var gImg = gctx.createImageData(96, 96);
+      for (var gi = 0; gi < gImg.data.length; gi += 4) {
+        var gv = Math.random() > 0.5 ? 255 : 0;
+        gImg.data[gi] = gv; gImg.data[gi + 1] = gv; gImg.data[gi + 2] = gv;
+        gImg.data[gi + 3] = 8 + Math.floor(Math.random() * 12);
+      }
+      gctx.putImageData(gImg, 0, 0);
+      var grainPat = null;
+
+      var W = 800, H = 500, groundY = 390, avgFrameMs = 16.6;
       function resizeCanvas() {
-        var cw = canvas.clientWidth || window.innerWidth || 800;
-        var ch = canvas.clientHeight || window.innerHeight || 500;
+        var cw = window.innerWidth || 800;
+        var ch = window.innerHeight || 500;
         W = Math.max(10, cw);
         H = Math.max(10, ch);
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        groundY = Math.floor(H * 0.78);
+        groundY = Math.floor(H > W ? H * 0.72 : H * 0.78);
+        grainPat = ctx.createPattern(grainCanvas, 'repeat');
       }
 
       /* ---------------------------------------------------------------------
-         4. STATE
+         4. STATE & PARTICLE POOLS
       --------------------------------------------------------------------- */
       var game = {
-        mode: 'TITLE', // TITLE | STORY | PLAYING | PAUSED | SCENE | GAMEOVER
-        scene: 1,
-        playerStyle: safeGet('mb_pbr_style', 'classic'),
-        chromeFinish: safeGet('mb_pbr_finish', 'wet'),
-        weatherMode: 'AUTO',
-        weather: 'STORM',
-        weatherTimer: 0,
+        mode: 'TITLE', // TITLE | STORY | PLAYING | PAUSED | GAMEOVER | SCENE
+        prevMode: 'TITLE',
+        sceneIdx: 0,
+        doorOpen: 0,
+        style: safeGet('mb_endless_style', 'classic'),
+        finish: safeGet('mb_endless_finish', 'wet'),
+        weather: 'RAIN',
+        weatherTimer: 12,
         timeIdx: 0,
         timeTimer: 0,
         storyIdx: 0,
         storyTimer: 0,
         distance: 0,
-        nextHomeDist: HOME_INTERVAL,
-        homesReached: 0,
-        bestDist: parseInt(safeGet('mb_pbr_best_dist', '0'), 10) || 0,
-        bestHomes: parseInt(safeGet('mb_pbr_best_homes', '0'), 10) || 0,
-        starsCollected: 0,
+        bestDist: parseInt(safeGet('mb_endless_best', '0'), 10) || 0,
+        newRecordShown: false,
+        tier: 1,
         hearts: 3,
-        baseSpeed: 340,
-        speedScale: 1.0,
+        stars: 0,
+        surgeCharge: 0, // 0..100
+        surgeTimer: 0,
+        surgesUsed: 0,
+        slipsRecovered: 0,
         scrollX: 0,
         worldTime: 0,
         lightningAlpha: 0,
         lightningPts: [],
-        nextLightning: 4.5,
-        shakeTimer: 0,
-        aromaStage: 0,
-        doorOpen: 0,
-        doorOpening: false,
-        sceneFromMilestone: false
+        nextLightning: 5,
+        shakeTimer: 0
       };
 
       var player = {
         x: 150, y: 0, vy: 0, onGround: true, jumpsLeft: 2, coyote: 0,
         jumpBuffer: 0, ducking: false, duckTimer: 0, invuln: 0, falling: false,
-        runPhase: 0,
-        // Mud slip state machine: RUN | SKID | SLIP | GETUP
-        mudState: 'RUN',
-        mudTimer: 0,
-        mudImmune: 0,
-        mudStain: 0 // 0..1 gradually washed off by rain
+        runPhase: 0, lastStep: 0,
+        mudState: 'RUN', // RUN | SKID | SLIP | GETUP
+        mudTimer: 0, mudImmune: 0, mudStain: 0
       };
 
-      var groundSegs = [];
-      var obstacles = [];
-      var spiceStars = [];
-      var floatingTexts = [];
-      var rainBack = [], rainMid = [], rainFore = [];
-      var screenDrops = [];
-      var leaves = [];
-      var splashes = [];
-      var steamPuffs = [];
-      var fireflies = [];
-      var nextObsX = 480;
-      var nextStarX = 360;
+      var groundSegs = [], obstacles = [], pickups = [], splashes = [], steamPuffs = [], floatTexts = [];
+      var rainPool = [], leaves = [], fireflies = [], winDrops = [];
 
-      function initParticles() {
-        rainBack = []; rainMid = []; rainFore = [];
-        for (var i = 0; i < 90; i++) rainBack.push({ x: Math.random() * 1400, y: Math.random() * 800, len: 10 + Math.random() * 10, spd: 380 + Math.random() * 120 });
-        for (var j = 0; j < 95; j++) rainMid.push({ x: Math.random() * 1400, y: Math.random() * 800, len: 14 + Math.random() * 14, spd: 580 + Math.random() * 180 });
-        for (var k = 0; k < 45; k++) rainFore.push({ x: Math.random() * 1400, y: Math.random() * 800, len: 22 + Math.random() * 18, spd: 820 + Math.random() * 200 });
-        screenDrops = [];
-        for (var sd = 0; sd < 18; sd++) screenDrops.push({ x: sd % 2 === 0 ? Math.random() * 0.14 : 0.86 + Math.random() * 0.14, y: Math.random(), r: 2 + Math.random() * 3.5, spd: 0.03 + Math.random() * 0.08 });
+      function seedParticles() {
+        rainPool = [];
+        for (var i = 0; i < 160; i++) rainPool.push({ x: Math.random() * 1600, y: Math.random() * 900, len: 12 + Math.random() * 18, spd: 560 + Math.random() * 320, a: 0.16 + Math.random() * 0.28 });
         leaves = [];
-        for (var lf = 0; lf < 26; lf++) leaves.push({ x: Math.random() * 1400, y: Math.random() * 720, sz: 4 + Math.random() * 4.5, rot: Math.random() * 6.28, spd: 160 + Math.random() * 140 });
+        for (var j = 0; j < 24; j++) leaves.push({ x: Math.random() * 1600, y: Math.random() * 760, sz: 4 + Math.random() * 4, rot: Math.random() * 6.28, spd: 180 + Math.random() * 130 });
         fireflies = [];
-        for (var ff = 0; ff < 24; ff++) fireflies.push({ x: Math.random() * 1400, y: 80 + Math.random() * 380, phase: Math.random() * 6.28 });
+        for (var k = 0; k < 22; k++) fireflies.push({ x: Math.random() * 1600, y: 60 + Math.random() * 420, p: Math.random() * 6.28 });
+        winDrops = [];
+        for (var w = 0; w < 30; w++) winDrops.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 3, spd: 0.02 + Math.random() * 0.08, trail: 12 + Math.random() * 24 });
       }
 
       function resetWorld() {
-        groundSegs = [{ x: -120, w: W + 640, gap: false }];
-        obstacles = []; spiceStars = []; splashes = []; floatingTexts = []; steamPuffs = [];
-        nextObsX = W + 240; nextStarX = W + 190;
-        player.x = Math.min(200, Math.max(106, W * 0.27));
+        groundSegs = [{ x: -120, w: W + 620, gap: false }];
+        obstacles = []; pickups = []; splashes = []; floatTexts = [];
+        player.x = Math.min(200, Math.max(96, W * 0.25));
         player.y = groundY; player.vy = 0; player.onGround = true; player.jumpsLeft = 2;
         player.coyote = 0; player.jumpBuffer = 0; player.ducking = false; player.duckTimer = 0;
-        player.invuln = 0; player.falling = false; player.mudState = 'RUN';
-        player.mudTimer = 0; player.mudImmune = 0;
+        player.invuln = 0; player.falling = false; player.runPhase = 0;
+        player.mudState = 'RUN'; player.mudTimer = 0; player.mudImmune = 0; player.mudStain = 0;
       }
 
-      function addFloatText(text, x, y, color) {
-        floatingTexts.push({ text: text, x: x, y: y, vy: -52, life: 1.0, color: color || '#fde68a' });
+      var toastTimer = null;
+      function showToast(msg) {
+        ui.toast.textContent = msg;
+        ui.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { ui.toast.classList.remove('show'); }, 1850);
       }
 
       function spawnSplash(x, y, count, color, vxBase) {
         for (var i = 0; i < count; i++) {
-          if (splashes.length > 100) splashes.shift();
+          if (splashes.length > 96) splashes.shift();
           splashes.push({
             x: x, y: y,
-            vx: (vxBase || -80) + (Math.random() - 0.5) * 180,
-            vy: -110 - Math.random() * 210,
-            r: 2 + Math.random() * 3.5,
+            vx: (vxBase || -60) + (Math.random() - 0.5) * 180,
+            vy: -120 - Math.random() * 200,
+            r: 2 + Math.random() * 3,
             life: 0.35 + Math.random() * 0.3,
             color: color || '#cbd5e1'
           });
         }
       }
 
-      function addSteam(x, y, spread) {
-        if (steamPuffs.length > 60) steamPuffs.shift();
+      function spawnSteam(x, y, spread) {
+        if (steamPuffs.length > 56) steamPuffs.shift();
         steamPuffs.push({
           x: x + (Math.random() - 0.5) * (spread || 48), y: y,
-          vx: (Math.random() - 0.5) * 20, vy: -34 - Math.random() * 38,
-          r: 14 + Math.random() * 18, alpha: 0.38 + Math.random() * 0.2,
-          life: 2.2 + Math.random() * 1.4
+          vx: (Math.random() - 0.5) * 20, vy: -36 - Math.random() * 34,
+          r: 14 + Math.random() * 18, a: 0.32 + Math.random() * 0.16,
+          life: 2.2 + Math.random() * 1.2
         });
       }
 
-      /* ---------------------------------------------------------------------
-         5. PBR CHROME SHADER HELPER (Canvas 2D Physically-Inspired)
-      --------------------------------------------------------------------- */
-      function getEnvColors() {
-        var t = TIMES[game.timeIdx];
-        var flash = game.lightningAlpha;
-        var aroma = Math.min(1, ((game.distance % HOME_INTERVAL) / HOME_INTERVAL) * 0.9);
-        if (game.mode === 'SCENE' && game.scene >= 3) {
-          return { top: '#fde68a', mid: '#d97706', bot: '#3b1e0f', rim: '#fde047', flash: 0 };
-        }
-        var rim = flash > 0.15 ? '#e0f2fe' : (aroma > 0.65 ? '#fcd34d' : (game.weather === 'WIND' ? '#a5f3fc' : '#93c5fd'));
-        return { top: t.chromeTop, mid: t.bot, bot: t.chromeBot, rim: rim, flash: flash };
-      }
-
-      function drawPBRChromeShape(x, y, w, h, r, baseColor, env, opts) {
-        var o = opts || {};
-        var isFullLiquid = game.chromeFinish === 'liquid' && !o.keepBase;
-        var isCopper = game.chromeFinish === 'copper' && !o.keepBase;
-        var bandShift = Math.sin(game.worldTime * 3.8 + (o.phase || 0)) * (w * 0.32);
-
-        ctx.save();
-        drawRoundRect(ctx, x, y, w, h, r);
-        ctx.clip();
-
-        // 1. Base fill or live environment chrome reflection
-        if (isFullLiquid) {
-          ctx.fillStyle = safeLinGrad(ctx, x, y, x, y + h, [
-            [0, env.top], [0.44, '#e2e8f0'], [0.5, '#1e293b'], [0.68, env.mid], [1, env.bot]
-          ]);
-        } else if (isCopper) {
-          ctx.fillStyle = safeLinGrad(ctx, x, y, x + w, y + h, [
-            [0, '#fde68a'], [0.35, '#d97706'], [0.7, '#9a3412'], [1, '#451a03']
-          ]);
-        } else {
-          ctx.fillStyle = safeLinGrad(ctx, x, y, x + w, y + h, [
-            [0, baseColor], [1, '#0f172a']
-          ]);
-        }
-        ctx.fillRect(x, y, w, h);
-
-        // 2. Animated liquid-chrome specular band
-        var specAlpha = isFullLiquid ? 0.56 : isCopper ? 0.44 : 0.28;
-        ctx.fillStyle = safeLinGrad(ctx, x + bandShift - w * 0.2, y, x + bandShift + w * 0.35, y + h, [
-          [0, 'rgba(255,255,255,0)'],
-          [0.45, 'rgba(255,255,255,' + specAlpha + ')'],
-          [0.52, 'rgba(255,255,255,' + (specAlpha + 0.16) + ')'],
-          [1, 'rgba(255,255,255,0)']
-        ]);
-        ctx.fillRect(x, y, w, h);
-
-        // 3. Dual-lobe specular highlight (broad halo + crisp core)
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.beginPath(); ctx.ellipse(x + w * 0.34, y + h * 0.26, Math.max(2, w * 0.32), Math.max(2, h * 0.18), -0.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.68)';
-        ctx.beginPath(); ctx.ellipse(x + w * 0.3, y + h * 0.22, Math.max(1.5, w * 0.14), Math.max(1.5, h * 0.08), -0.3, 0, Math.PI * 2); ctx.fill();
-
-        // 4. Rain-wet clearcoat shimmer bead
-        if (game.weather !== 'DRIZZLE' || game.mode === 'SCENE') {
-          var beadY = y + ((game.worldTime * 48 + (o.phase || 0) * 19) % Math.max(8, h));
-          ctx.fillStyle = 'rgba(224,242,254,0.65)';
-          ctx.fillRect(x + w * 0.68, beadY, 1.8, 6);
-        }
-
-        // 5. Dynamic mud stain overlay (gradually washes off in rain)
-        if (o.mud && o.mud > 0.05) {
-          ctx.fillStyle = 'rgba(69, 39, 19, ' + Math.min(0.88, o.mud * 0.85).toFixed(2) + ')';
-          ctx.beginPath(); ctx.ellipse(x + w * 0.5, y + h * 0.85, w * 0.65, h * 0.4, 0, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-
-        // 6. Fresnel rim-lighting edge reacting to lightning & saffron aroma
-        ctx.save();
-        drawRoundRect(ctx, x, y, w, h, r);
-        ctx.strokeStyle = env.rim;
-        ctx.globalAlpha = env.flash > 0.15 ? 0.95 : 0.45;
-        ctx.lineWidth = env.flash > 0.15 ? 2.4 : 1.5;
-        ctx.stroke();
-        ctx.restore();
+      function addFloatText(text, x, y, color) {
+        floatTexts.push({ text: text, x: x, y: y, vy: -52, life: 1.0, color: color || '#fde68a' });
       }
 
       /* ---------------------------------------------------------------------
-         6. UI SYNC & MODE SWITCHING
+         5. UI SYNC & MODE TRANSITIONS
       --------------------------------------------------------------------- */
-      function setOverlay(el, show, displayType) {
+      function setOverlay(el, show, disp) {
         if (!el) return;
-        el.style.display = show ? (displayType || 'flex') : 'none';
+        el.style.display = show ? (disp || 'flex') : 'none';
         el.style.pointerEvents = show ? 'auto' : 'none';
       }
 
-      function syncFinishButtons() {
-        var btns = document.querySelectorAll('.finish-btn');
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].classList.toggle('active', btns[i].getAttribute('data-finish') === game.chromeFinish);
-        }
-      }
-
-      function getPlayerStyleMeta(styleId) {
-        for (var i = 0; i < PLAYER_STYLES.length; i++) {
-          if (PLAYER_STYLES[i].id === styleId) return PLAYER_STYLES[i];
-        }
+      function getStyleMeta(id) {
+        for (var i = 0; i < PLAYER_STYLES.length; i++) if (PLAYER_STYLES[i].id === id) return PLAYER_STYLES[i];
         return PLAYER_STYLES[0];
       }
 
-      function syncStyleButtons() {
-        var btns = document.querySelectorAll('.style-btn');
-        for (var i = 0; i < btns.length; i++) {
-          btns[i].classList.toggle('active', btns[i].getAttribute('data-style') === game.playerStyle);
-        }
-        if (ui.btnStyleHud) {
-          ui.btnStyleHud.textContent = getPlayerStyleMeta(game.playerStyle).label;
-        }
-      }
-
-      function setPlayerStyle(styleId, fromHud) {
-        game.playerStyle = getPlayerStyleMeta(styleId).id;
-        safeSet('mb_pbr_style', game.playerStyle);
-        syncStyleButtons();
-        if (fromHud && game.mode === 'PLAYING') {
-          Sound.chime(2);
-          spawnSplash(player.x, player.y - 34, 10, '#38bdf8', -40);
-          addFloatText(getPlayerStyleMeta(game.playerStyle).label, player.x, player.y - 84, '#bae6fd');
-          safeVibrate(14);
-        }
+      function syncSelectors() {
+        var sBtns = document.querySelectorAll('.style-btn');
+        for (var i = 0; i < sBtns.length; i++) sBtns[i].classList.toggle('active', sBtns[i].getAttribute('data-style') === game.style);
+        var fBtns = document.querySelectorAll('.finish-btn');
+        for (var j = 0; j < fBtns.length; j++) fBtns[j].classList.toggle('active', fBtns[j].getAttribute('data-finish') === game.finish);
+        ui.btnStyleHud.textContent = getStyleMeta(game.style).label;
+        ui.btnChromeHud.textContent = FINISH_LABELS[game.finish] || '💧 Wet';
       }
 
       function syncHUD() {
         ui.dist.textContent = Math.floor(game.distance) + 'm';
+        ui.tier.textContent = 'T' + game.tier;
         var h = '';
-        for (var i = 0; i < Math.max(3, game.hearts); i++) h += i < game.hearts ? '❤️' : '🖤';
+        for (var i = 0; i < 3; i++) h += i < game.hearts ? '❤️' : '🖤';
         ui.hearts.textContent = h;
-        ui.homes.textContent = '🏠 ' + game.homesReached;
-        ui.stars.textContent = '⭐ ' + game.starsCollected;
-
-        var seg = game.distance % HOME_INTERVAL;
-        var remain = Math.max(0, Math.ceil(game.nextHomeDist - game.distance));
-        ui.aromaFill.style.width = Math.min(100, (seg / HOME_INTERVAL) * 100).toFixed(1) + '%';
-        ui.aromaText.textContent = remain + 'm';
-
+        ui.best.textContent = '🏆 ' + Math.max(game.bestDist, Math.floor(game.distance)) + 'm';
+        ui.stars.textContent = game.stars;
+        ui.surgeFill.style.width = Math.min(100, Math.round(game.surgeTimer > 0 ? (game.surgeTimer / 4.5) * 100 : game.surgeCharge)) + '%';
+        ui.btnSurge.classList.toggle('ready', game.surgeCharge >= 100 || game.surgeTimer > 0);
         var t = TIMES[game.timeIdx];
-        var wLabel = game.weather === 'STORM' ? '⛈️ STORM' : game.weather === 'WIND' ? '💨 WINDY · SLOW' : '🌧️ DRIZZLE';
-        ui.weatherPill.textContent = wLabel + ' · ' + t.icon;
-        ui.weatherPill.classList.toggle('windy', game.weather === 'WIND');
-
-        ui.btnWeather.textContent = '🌦 ' + game.weatherMode;
-        ui.btnPauseWeather.textContent = 'Weather Mode: ' + game.weatherMode;
-        if (ui.btnStyleHud) ui.btnStyleHud.textContent = getPlayerStyleMeta(game.playerStyle).label;
+        var wIco = game.weather === 'STORM' ? '⛈️ STORM' : game.weather === 'WIND' ? '💨 WIND' : '🌧️ RAIN';
+        ui.weather.textContent = wIco + ' · ' + t.icon;
+        ui.weather.classList.toggle('windy', game.weather === 'WIND');
         ui.btnMute.textContent = Sound.muted ? '🔇' : '🔊';
-        ui.titleBest.textContent = 'Best: ' + game.bestDist + 'm · Homes: ' + game.bestHomes;
+        ui.btnHaptics.style.opacity = hapticsOn ? '1' : '0.45';
+        ui.titleBest.textContent = 'Best Distance: ' + game.bestDist + 'm';
       }
 
       function showTitle() {
         game.mode = 'TITLE';
-        game.scene = 1;
         setOverlay(ui.titleOverlay, true, 'flex');
         setOverlay(ui.storyOverlay, false);
         setOverlay(ui.pauseOverlay, false);
@@ -1371,10 +1334,8 @@
         ui.hud.style.display = 'none';
         ui.touchControls.style.display = 'none';
         ui.sceneBar.style.display = 'none';
-        syncStyleButtons();
-        syncFinishButtons();
-        syncHUD();
-        Sound.updateAmbience(game.weather, 0, false);
+        syncSelectors(); syncHUD();
+        Sound.updateAmbience(game.weather, false);
       }
 
       function updateStoryUI() {
@@ -1382,7 +1343,7 @@
         ui.storyBadge.textContent = 'Story ' + (game.storyIdx + 1) + ' / ' + STORY_SLIDES.length;
         ui.storyTitle.textContent = s.title;
         ui.storyCaption.textContent = s.caption;
-        ui.btnStoryNext.innerHTML = game.storyIdx === STORY_SLIDES.length - 1 ? 'START RUN &raquo;' : 'NEXT &raquo;';
+        document.getElementById('btn-story-next').innerHTML = game.storyIdx === STORY_SLIDES.length - 1 ? 'START &raquo;' : 'NEXT &raquo;';
         for (var i = 0; i < ui.storyDots.length; i++) ui.storyDots[i].classList.toggle('active', i === game.storyIdx);
         ui.storyFill.style.width = '0%';
       }
@@ -1392,7 +1353,6 @@
         game.mode = 'STORY';
         game.storyIdx = 0;
         game.storyTimer = 0;
-        steamPuffs = [];
         setOverlay(ui.titleOverlay, false);
         setOverlay(ui.pauseOverlay, false);
         setOverlay(ui.gameoverOverlay, false);
@@ -1401,26 +1361,24 @@
         ui.touchControls.style.display = 'none';
         ui.sceneBar.style.display = 'none';
         updateStoryUI();
+        Sound.updateAmbience('STORM', true);
       }
 
-      function startRun(continueFromHome) {
+      function startRace() {
         Sound.init();
-        if (!continueFromHome) {
-          game.distance = 0;
-          game.nextHomeDist = HOME_INTERVAL;
-          game.homesReached = 0;
-          game.starsCollected = 0;
-          game.hearts = 3;
-          game.aromaStage = 0;
-        } else {
-          game.nextHomeDist = (game.homesReached + 1) * HOME_INTERVAL;
-          game.aromaStage = 0;
-          player.mudStain = 0;
-        }
         game.mode = 'PLAYING';
-        game.scene = 1;
+        game.distance = 0;
+        game.newRecordShown = false;
+        game.tier = 1;
+        game.hearts = 3;
+        game.stars = 0;
+        game.surgeCharge = 0;
+        game.surgeTimer = 0;
+        game.surgesUsed = 0;
+        game.slipsRecovered = 0;
+        game.weather = 'RAIN';
+        game.weatherTimer = 11;
         game.scrollX = 0;
-        game.weatherTimer = 0;
         resetWorld();
 
         setOverlay(ui.titleOverlay, false);
@@ -1430,46 +1388,49 @@
         ui.hud.style.display = 'flex';
         ui.touchControls.style.display = 'flex';
         ui.sceneBar.style.display = 'none';
-        syncHUD();
+        syncSelectors(); syncHUD();
+        Sound.updateAmbience(game.weather, true);
       }
 
       function togglePause() {
         if (game.mode === 'PLAYING') {
           game.mode = 'PAUSED';
-          ui.pauseStats.textContent = 'Distance: ' + Math.floor(game.distance) + 'm · Homes: ' + game.homesReached + ' · Stars: ' + game.starsCollected;
           setOverlay(ui.pauseOverlay, true, 'flex');
           ui.touchControls.style.display = 'none';
-          Sound.updateAmbience(game.weather, 0, false);
+          Sound.updateAmbience(game.weather, false);
         } else if (game.mode === 'PAUSED') {
           game.mode = 'PLAYING';
           setOverlay(ui.pauseOverlay, false);
           ui.touchControls.style.display = 'flex';
+          Sound.updateAmbience(game.weather, true);
         }
       }
 
       function triggerGameOver(reason) {
         game.mode = 'GAMEOVER';
         var d = Math.floor(game.distance);
-        if (d > game.bestDist) { game.bestDist = d; safeSet('mb_pbr_best_dist', d); }
-        if (game.homesReached > game.bestHomes) { game.bestHomes = game.homesReached; safeSet('mb_pbr_best_homes', game.homesReached); }
+        var isNew = d > game.bestDist;
+        if (isNew) { game.bestDist = d; safeSet('mb_endless_best', d); }
+        ui.goRecord.style.display = isNew ? 'block' : 'none';
         ui.goReason.textContent = reason;
         ui.goDist.textContent = d + 'm';
-        ui.goHomes.textContent = game.homesReached;
-        ui.goStars.textContent = game.starsCollected;
         ui.goBest.textContent = game.bestDist + 'm';
+        ui.goStars.textContent = game.stars;
+        ui.goBiome.textContent = BIOMES[Math.floor(game.distance / 320) % BIOMES.length].name;
+        ui.goSlips.textContent = game.slipsRecovered;
+        ui.goSurges.textContent = game.surgesUsed;
         setOverlay(ui.gameoverOverlay, true, 'flex');
         ui.touchControls.style.display = 'none';
-        safeVibrate([70, 40, 70]);
+        Sound.updateAmbience(game.weather, false);
+        safeVibrate([60, 35, 70]);
       }
 
-      function openScene(num, fromMilestone) {
+      function openScenes(idx) {
         Sound.init();
-        if (num === 1) { startRun(false); return; }
+        if (game.mode !== 'SCENE') game.prevMode = game.mode;
         game.mode = 'SCENE';
-        game.scene = num;
-        game.sceneFromMilestone = Boolean(fromMilestone);
-        game.doorOpen = 0;
-        game.doorOpening = false;
+        game.sceneIdx = Math.max(0, Math.min(4, idx || 0));
+        game.doorOpen = 0; ui.doorSlider.value = '0';
         steamPuffs = [];
         setOverlay(ui.titleOverlay, false);
         setOverlay(ui.storyOverlay, false);
@@ -1478,215 +1439,383 @@
         ui.hud.style.display = 'none';
         ui.touchControls.style.display = 'none';
         ui.sceneBar.style.display = 'block';
-        ui.sceneStats.style.display = (num === 5 && game.sceneFromMilestone) ? 'flex' : 'none';
-
-        if (num === 2) {
-          ui.sceneCaption.textContent = 'Scene 2: He reaches the red-brick house with terracotta tiles. Tap to push open the heavy wooden door!';
-          ui.btnSceneNext.textContent = 'PUSH DOOR';
-        } else if (num === 3) {
-          Sound.chime(0);
-          ui.sceneCaption.textContent = 'Scene 3: Mom smiles in her teal & maroon saree with gold zari borders, holding a steaming PBR copper biryani pot.';
-          ui.btnSceneNext.textContent = 'NEXT SCENE';
-        } else if (num === 4) {
-          Sound.chime(2);
-          ui.sceneCaption.textContent = 'Scene 4: Close-up of his happily shocked wide-eyed grin, raindrops glistening in warm saffron light.';
-          ui.btnSceneNext.textContent = 'SEE BIRYANI';
-        } else if (num === 5) {
-          Sound.chime(4);
-          ui.msDist.textContent = Math.floor(game.distance) + 'm';
-          ui.msHome.textContent = game.homesReached;
-          ui.msStars.textContent = game.starsCollected;
-          ui.sceneCaption.textContent = game.sceneFromMilestone
-            ? 'Home Milestone Reached! Chicken biryani in a hammered copper pot — tap the pot for steam, then run the next 1,000m!'
-            : 'Scene 5: Authentic chicken biryani in a hammered copper pot. Tap the pot for extra fragrant steam!';
-          ui.btnSceneNext.textContent = game.sceneFromMilestone ? 'RUN NEXT 1000m »' : 'PLAY AGAIN';
-        }
+        syncSceneBar();
       }
 
-      function advanceScene() {
-        Sound.init();
-        if (game.scene === 2) {
-          if (!game.doorOpening) { game.doorOpening = true; Sound.doorCreak(); ui.btnSceneNext.textContent = 'ENTERING...'; }
-        } else if (game.scene === 3) openScene(4, game.sceneFromMilestone);
-        else if (game.scene === 4) openScene(5, game.sceneFromMilestone);
-        else if (game.scene === 5) startRun(game.sceneFromMilestone);
+      function syncSceneBar() {
+        var m = SCENES_META[game.sceneIdx];
+        ui.sceneTitle.textContent = m.title;
+        ui.sceneCaption.textContent = m.caption;
+        ui.sceneDoorWrap.style.display = game.sceneIdx === 1 ? 'flex' : 'none';
+        ui.btnScenePrev.disabled = game.sceneIdx === 0;
+        ui.btnSceneNext.textContent = game.sceneIdx === 4 ? 'DONE »' : 'NEXT »';
+        if (game.sceneIdx === 2 || game.sceneIdx === 4) Sound.chime(game.sceneIdx);
+      }
+
+      function closeScenes() {
+        ui.sceneBar.style.display = 'none';
+        if (game.prevMode === 'PAUSED') { game.mode = 'PAUSED'; setOverlay(ui.pauseOverlay, true, 'flex'); }
+        else if (game.prevMode === 'GAMEOVER') { game.mode = 'GAMEOVER'; setOverlay(ui.gameoverOverlay, true, 'flex'); }
+        else showTitle();
       }
 
       /* ---------------------------------------------------------------------
-         7. CONTROLS & EVENT LISTENERS
+         6. ACTIONS & INPUT BINDINGS
       --------------------------------------------------------------------- */
-      function cycleWeatherMode() {
-        var idx = (WEATHER_MODES.indexOf(game.weatherMode) + 1) % WEATHER_MODES.length;
-        game.weatherMode = WEATHER_MODES[idx];
-        if (game.weatherMode !== 'AUTO') game.weather = game.weatherMode;
-        syncHUD();
+      function activateSurge() {
+        if (game.mode !== 'PLAYING' || game.surgeCharge < 100 || game.surgeTimer > 0) return;
+        game.surgeCharge = 0;
+        game.surgeTimer = 4.5;
+        game.surgesUsed++;
+        Sound.surgeChord();
+        safeVibrate([20, 20, 35]);
+        showToast('✨ AROMA SURGE!');
+        spawnSplash(player.x, player.y - 30, 18, '#fde047', -40);
       }
 
       function actionJump() {
         Sound.init();
-        if (game.mode === 'STORY') { startRun(false); return; }
-        if (game.mode === 'SCENE') { advanceScene(); return; }
+        if (game.mode === 'STORY') { startRace(); return; }
         if (game.mode !== 'PLAYING' || player.falling) return;
-        // Mash jump while fallen/getting up in mud to recover faster!
         if (player.mudState === 'SLIP' || player.mudState === 'SKID') {
           player.mudState = 'GETUP';
-          player.mudTimer = 0.24;
-          Sound.getUp();
+          player.mudTimer = 0.22;
+          game.slipsRecovered++;
+          Sound.jump(false);
           addFloatText('UP!', player.x, player.y - 68, '#fde047');
-          safeVibrate(18);
+          safeVibrate(16);
           return;
         }
-        if (player.mudState === 'GETUP') {
-          player.mudTimer -= 0.14;
-          return;
-        }
+        if (player.mudState === 'GETUP') { player.mudTimer -= 0.14; return; }
         player.jumpBuffer = 0.14;
       }
 
-      function actionDuck(active) {
+      function actionDuck(on) {
         if (game.mode !== 'PLAYING' || player.mudState !== 'RUN') return;
-        player.ducking = active;
-        if (active) {
-          player.duckTimer = 0.45;
-          if (!player.onGround) player.vy = Math.max(player.vy, 720);
-        }
+        if (on && !player.ducking) { Sound.duck(); player.duckTimer = 0.45; }
+        player.ducking = on;
+        if (on && !player.onGround) player.vy = Math.max(player.vy, 720);
       }
 
-      var finishBtns = document.querySelectorAll('.finish-btn');
-      for (var fb = 0; fb < finishBtns.length; fb++) {
-        (function (btn) {
-          btn.addEventListener('click', function () {
-            game.chromeFinish = btn.getAttribute('data-finish');
-            safeSet('mb_pbr_finish', game.chromeFinish);
-            syncFinishButtons();
-          });
-        })(finishBtns[fb]);
-      }
-
-      var styleBtns = document.querySelectorAll('.style-btn');
-      for (var stBtn = 0; stBtn < styleBtns.length; stBtn++) {
-        (function (btn) {
-          btn.addEventListener('click', function () {
-            Sound.init();
-            setPlayerStyle(btn.getAttribute('data-style'), false);
-            Sound.chime(1);
-          });
-        })(styleBtns[stBtn]);
-      }
-
-      if (ui.btnStyleHud) {
-        ui.btnStyleHud.addEventListener('click', function () {
+      document.querySelectorAll('.style-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
           Sound.init();
-          var curIdx = 0;
-          for (var i = 0; i < PLAYER_STYLES.length; i++) {
-            if (PLAYER_STYLES[i].id === game.playerStyle) { curIdx = i; break; }
-          }
-          var next = PLAYER_STYLES[(curIdx + 1) % PLAYER_STYLES.length];
-          setPlayerStyle(next.id, true);
+          game.style = btn.getAttribute('data-style');
+          safeSet('mb_endless_style', game.style);
+          syncSelectors(); Sound.chime(1);
         });
-      }
-
-      document.getElementById('btn-start').addEventListener('click', startStory);
-      document.getElementById('btn-watch-story').addEventListener('click', startStory);
-      document.getElementById('btn-quick-run').addEventListener('click', function () { startRun(false); });
-      document.getElementById('btn-skip-story').addEventListener('click', function () { startRun(false); });
-      document.getElementById('btn-story-next').addEventListener('click', function () {
-        if (game.storyIdx < STORY_SLIDES.length - 1) {
-          game.storyIdx++; game.storyTimer = 0; Sound.chime(game.storyIdx); updateStoryUI();
-        } else startRun(false);
       });
-      for (var sd = 0; sd < ui.storyDots.length; sd++) {
-        (function (dot) {
-          dot.addEventListener('click', function () {
-            game.storyIdx = parseInt(dot.getAttribute('data-slide'), 10) || 0;
-            game.storyTimer = 0; updateStoryUI();
-          });
-        })(ui.storyDots[sd]);
-      }
 
-      document.getElementById('btn-weather').addEventListener('click', cycleWeatherMode);
-      document.getElementById('btn-pause-weather').addEventListener('click', cycleWeatherMode);
-      document.getElementById('btn-mute').addEventListener('click', function () { Sound.init(); Sound.setMuted(!Sound.muted); syncHUD(); });
-      document.getElementById('btn-pause').addEventListener('click', togglePause);
+      document.querySelectorAll('.finish-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Sound.init();
+          game.finish = btn.getAttribute('data-finish');
+          safeSet('mb_endless_finish', game.finish);
+          syncSelectors(); Sound.chime(2);
+        });
+      });
+
+      ui.btnStyleHud.addEventListener('click', function () {
+        var idx = 0;
+        for (var i = 0; i < PLAYER_STYLES.length; i++) if (PLAYER_STYLES[i].id === game.style) idx = i;
+        game.style = PLAYER_STYLES[(idx + 1) % PLAYER_STYLES.length].id;
+        safeSet('mb_endless_style', game.style);
+        syncSelectors(); Sound.chime(2);
+      });
+
+      ui.btnChromeHud.addEventListener('click', function () {
+        var idx = (FINISH_ORDER.indexOf(game.finish) + 1) % FINISH_ORDER.length;
+        game.finish = FINISH_ORDER[idx];
+        safeSet('mb_endless_finish', game.finish);
+        syncSelectors(); Sound.chime(3);
+      });
+
+      document.getElementById('btn-start-race').addEventListener('click', startStory);
+      document.getElementById('btn-quick-race').addEventListener('click', startRace);
+      document.getElementById('btn-open-scenes').addEventListener('click', function () { openScenes(0); });
+      document.getElementById('btn-skip-story').addEventListener('click', startRace);
+      document.getElementById('btn-story-next').addEventListener('click', function () {
+        if (game.storyIdx < STORY_SLIDES.length - 1) { game.storyIdx++; game.storyTimer = 0; Sound.chime(game.storyIdx); updateStoryUI(); }
+        else startRace();
+      });
+      ui.storyDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          game.storyIdx = parseInt(dot.getAttribute('data-slide'), 10) || 0;
+          game.storyTimer = 0; updateStoryUI();
+        });
+      });
+
+      ui.btnMute.addEventListener('click', function () { Sound.init(); Sound.setMuted(!Sound.muted); syncHUD(); });
+      ui.btnHaptics.addEventListener('click', function () {
+        hapticsOn = !hapticsOn;
+        safeSet('mb_endless_haptics', hapticsOn ? '1' : '0');
+        syncHUD();
+      });
+      ui.btnPause.addEventListener('click', togglePause);
       document.getElementById('btn-resume').addEventListener('click', togglePause);
-      document.getElementById('btn-restart-pause').addEventListener('click', function () { startRun(false); });
-      document.getElementById('btn-menu-pause').addEventListener('click', showTitle);
-      document.getElementById('btn-retry').addEventListener('click', function () { startRun(false); });
-      document.getElementById('btn-go-story').addEventListener('click', startStory);
-      document.getElementById('btn-go-menu').addEventListener('click', showTitle);
-      document.getElementById('btn-scene-next').addEventListener('click', advanceScene);
-      document.getElementById('btn-scene-menu').addEventListener('click', showTitle);
+      document.getElementById('btn-pause-scenes').addEventListener('click', function () { openScenes(0); });
+      document.getElementById('btn-pause-restart').addEventListener('click', startRace);
+      document.getElementById('btn-pause-title').addEventListener('click', showTitle);
+      document.getElementById('btn-race-again').addEventListener('click', startRace);
+      document.getElementById('btn-go-scenes').addEventListener('click', function () { openScenes(0); });
+      document.getElementById('btn-go-title').addEventListener('click', showTitle);
 
-      var sceneBtns = document.querySelectorAll('.scene-pill-btn');
-      for (var sb = 0; sb < sceneBtns.length; sb++) {
-        (function (btn) {
-          btn.addEventListener('click', function () { openScene(parseInt(btn.getAttribute('data-scene'), 10) || 1, false); });
-        })(sceneBtns[sb]);
+      ui.btnScenePrev.addEventListener('click', function () {
+        if (game.sceneIdx > 0) { game.sceneIdx--; syncSceneBar(); }
+      });
+      ui.btnSceneNext.addEventListener('click', function () {
+        if (game.sceneIdx < 4) { game.sceneIdx++; syncSceneBar(); }
+        else closeScenes();
+      });
+      document.getElementById('btn-scene-close').addEventListener('click', closeScenes);
+      ui.doorSlider.addEventListener('input', function () {
+        game.doorOpen = parseInt(ui.doorSlider.value, 10) / 100;
+        if (Math.random() < 0.14) Sound.doorCreak();
+      });
+
+      function bindTouchBtn(el, onDown, onUp) {
+        el.addEventListener('touchstart', function (e) { e.preventDefault(); Sound.init(); el.classList.add('active'); onDown(); }, { passive: false });
+        el.addEventListener('touchend', function (e) { e.preventDefault(); el.classList.remove('active'); if (onUp) onUp(); }, { passive: false });
+        el.addEventListener('mousedown', function () { Sound.init(); el.classList.add('active'); onDown(); });
+        el.addEventListener('mouseup', function () { el.classList.remove('active'); if (onUp) onUp(); });
+        el.addEventListener('mouseleave', function () { el.classList.remove('active'); if (onUp) onUp(); });
       }
-
-      ui.btnJump.addEventListener('touchstart', function (e) { e.preventDefault(); actionJump(); ui.btnJump.classList.add('active'); }, { passive: false });
-      ui.btnJump.addEventListener('touchend', function () { ui.btnJump.classList.remove('active'); });
-      ui.btnJump.addEventListener('mousedown', actionJump);
-
-      ui.btnDuck.addEventListener('touchstart', function (e) { e.preventDefault(); actionDuck(true); ui.btnDuck.classList.add('active'); }, { passive: false });
-      ui.btnDuck.addEventListener('touchend', function () { actionDuck(false); ui.btnDuck.classList.remove('active'); });
-      ui.btnDuck.addEventListener('mousedown', function () { actionDuck(true); });
-      ui.btnDuck.addEventListener('mouseup', function () { actionDuck(false); });
+      bindTouchBtn(ui.btnJump, actionJump);
+      bindTouchBtn(ui.btnDuck, function () { actionDuck(true); }, function () { actionDuck(false); });
+      bindTouchBtn(ui.btnSurge, activateSurge);
 
       var touchStartY = null;
-      canvas.addEventListener('touchstart', function (e) {
-        if (game.mode === 'SCENE' && game.scene === 5) {
-          for (var i = 0; i < 6; i++) addSteam(W * 0.5, H * 0.54, 130);
-          Sound.chime(Math.floor(Math.random() * 6)); return;
+      canvas.addEventListener('pointerdown', function () {
+        Sound.init();
+        if (game.mode === 'SCENE' && game.sceneIdx === 1) {
+          game.doorOpen = Math.min(1, game.doorOpen + 0.34);
+          ui.doorSlider.value = String(Math.round(game.doorOpen * 100));
+          Sound.doorCreak();
+        } else if (game.mode === 'SCENE' && game.sceneIdx === 4) {
+          for (var i = 0; i < 7; i++) spawnSteam(W * 0.5, H * 0.45, 130);
+          Sound.chime(Math.floor(Math.random() * 6));
         }
+      });
+      canvas.addEventListener('touchstart', function (e) {
         if (e.touches && e.touches.length) touchStartY = e.touches[0].clientY;
       }, { passive: true });
       canvas.addEventListener('touchmove', function (e) {
         if (game.mode !== 'PLAYING' || touchStartY === null || !e.touches.length) return;
         var dy = e.touches[0].clientY - touchStartY;
-        if (dy < -36) { e.preventDefault(); actionJump(); touchStartY = null; }
-        else if (dy > 36) { e.preventDefault(); actionDuck(true); touchStartY = null; }
-      }, { passive: false });
-      canvas.addEventListener('mousedown', function () {
-        if (game.mode === 'SCENE' && game.scene === 5) {
-          for (var i = 0; i < 6; i++) addSteam(W * 0.5, H * 0.54, 130);
-          Sound.chime(Math.floor(Math.random() * 6));
-        } else if (game.mode === 'SCENE' && game.scene === 2) advanceScene();
-      });
+        if (dy < -36) { actionJump(); touchStartY = null; }
+        else if (dy > 36) { actionDuck(true); touchStartY = null; }
+      }, { passive: true });
 
       window.addEventListener('keydown', function (e) {
         var k = e.key || e.code;
-        if (k === 'm' || k === 'M') { Sound.init(); Sound.setMuted(!Sound.muted); syncHUD(); return; }
-        if (game.mode === 'STORY' && (k === 'Escape' || k === 's' || k === 'S')) { startRun(false); return; }
-        if (k === 'p' || k === 'P' || k === 'Escape') { if (game.mode === 'PLAYING' || game.mode === 'PAUSED') togglePause(); return; }
-        if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') {
-          if (game.mode === 'PLAYING') actionJump();
-          else if (game.mode === 'SCENE') advanceScene();
-        } else if (k === 'ArrowDown' || k === 's' || k === 'S') actionDuck(true);
+        if (['ArrowUp', 'ArrowDown', ' ', 'Space'].indexOf(k) !== -1) e.preventDefault();
+        Sound.init();
+        if (k === 'm' || k === 'M') { Sound.setMuted(!Sound.muted); syncHUD(); return; }
+        if (game.mode === 'STORY' && (k === 'Escape' || k === 's' || k === 'S')) { startRace(); return; }
+        if (k === 'p' || k === 'P') { if (game.mode === 'PLAYING' || game.mode === 'PAUSED') togglePause(); return; }
+        if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') { if (game.mode === 'PLAYING') actionJump(); }
+        if (k === 'ArrowDown' || k === 's' || k === 'S') { if (game.mode === 'PLAYING') actionDuck(true); }
+        if (k === 'Shift' || k === 'e' || k === 'E' || k === 'Enter') { if (game.mode === 'PLAYING') activateSurge(); }
       });
       window.addEventListener('keyup', function (e) {
         var k = e.key || e.code;
         if (k === 'ArrowDown' || k === 's' || k === 'S') actionDuck(false);
       });
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden && game.mode === 'PLAYING') togglePause();
-      });
+
+      function onHide() {
+        Sound.suspend();
+        if (game.mode === 'PLAYING') togglePause();
+      }
+      document.addEventListener('visibilitychange', function () { if (document.hidden) onHide(); });
+      window.addEventListener('blur', onHide);
 
       /* ---------------------------------------------------------------------
-         8. WORLD SPAWNING & UPDATE LOOP
+         7. PBR CHROME & ARTICULATED CHARACTER RENDERER
+      --------------------------------------------------------------------- */
+      function getEnv() {
+        var t = TIMES[game.timeIdx];
+        var rim = game.surgeTimer > 0 ? '#fde047' : game.lightningAlpha > 0.15 ? '#e0f2fe' : (game.weather === 'WIND' ? '#a5f3fc' : '#93c5fd');
+        return { top: t.chromeTop, mid: t.bot, bot: t.chromeBot, rim: rim, flash: game.lightningAlpha };
+      }
+
+      function drawChrome(x, y, w, h, r, baseColor, env, opts) {
+        var o = opts || {};
+        var isLiquid = game.finish === 'liquid' && !o.keepBase;
+        var isCopper = game.finish === 'copper' && !o.keepBase;
+        var shift = Math.sin(game.worldTime * 3.8 + (o.phase || 0)) * (w * 0.3);
+
+        ctx.save();
+        drawRoundRect(ctx, x, y, w, h, r);
+        ctx.clip();
+
+        if (isLiquid) {
+          ctx.fillStyle = linGrad(ctx, x, y, x, y + h, [[0, env.top], [0.46, '#e2e8f0'], [0.52, '#1e293b'], [1, env.bot]]);
+        } else if (isCopper) {
+          ctx.fillStyle = linGrad(ctx, x, y, x + w, y + h, [[0, '#fde68a'], [0.4, '#d97706'], [0.75, '#9a3412'], [1, '#451a03']]);
+        } else {
+          ctx.fillStyle = linGrad(ctx, x, y, x + w, y + h, [[0, baseColor], [1, '#0f172a']]);
+        }
+        ctx.fillRect(x, y, w, h);
+
+        var sA = isLiquid ? 0.56 : isCopper ? 0.42 : 0.26;
+        ctx.fillStyle = linGrad(ctx, x + shift - w * 0.2, y, x + shift + w * 0.35, y + h, [
+          [0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,' + sA + ')'], [1, 'rgba(255,255,255,0)']
+        ]);
+        ctx.fillRect(x, y, w, h);
+
+        if (o.mud && o.mud > 0.05) {
+          ctx.fillStyle = 'rgba(69,39,19,' + Math.min(0.85, o.mud).toFixed(2) + ')';
+          ctx.beginPath(); ctx.ellipse(x + w * 0.5, y + h * 0.85, w * 0.65, h * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.save();
+        drawRoundRect(ctx, x, y, w, h, r);
+        ctx.strokeStyle = env.rim;
+        ctx.globalAlpha = env.flash > 0.15 ? 0.92 : 0.42;
+        ctx.lineWidth = env.flash > 0.15 ? 2.2 : 1.4;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRibbon(ox, oy, len, wid, colA, colB, freq, wind) {
+        var w1 = Math.sin(game.worldTime * freq) * (4 + wind * 3);
+        var w2 = Math.cos(game.worldTime * freq * 1.15) * (6 + wind * 4);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = colA; ctx.lineWidth = wid;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.bezierCurveTo(ox - len * 0.34, oy + w1 * 0.5, ox - len * 0.68, oy + w2, ox - len, oy + w1 * 0.8);
+        ctx.stroke();
+        ctx.strokeStyle = colB; ctx.lineWidth = Math.max(1.2, wid * 0.28);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawLeg(hx, hy, ha, ka, pant, skin, shoe, env, ph) {
+        ctx.save();
+        ctx.translate(hx, hy); ctx.rotate(ha);
+        drawChrome(-4, -2, 8.5, 14, 4, pant, env, { mud: player.mudStain * 0.8, phase: ph });
+        ctx.translate(0, 11); ctx.rotate(ka);
+        drawChrome(-3.5, -1, 7.5, 13, 3.5, shoe.boot ? shoe.col : skin, env, { mud: player.mudStain, phase: ph + 0.3 });
+        if (shoe.boot || shoe.sneak) {
+          drawChrome(-4.5, 9.5, 13, 6, 3, shoe.col, env, { keepBase: true, mud: player.mudStain * 0.8, phase: ph + 0.5 });
+          ctx.fillStyle = shoe.trim; ctx.fillRect(-4, 13, 12, 2);
+        } else {
+          drawChrome(-3.5, 10, 11, 4.5, 2, skin, env, { mud: Math.min(1, player.mudStain + 0.2), phase: ph + 0.5 });
+        }
+        ctx.restore();
+      }
+
+      function drawArm(sx, sy, sa, ea, slv, skin, env, ph) {
+        ctx.save();
+        ctx.translate(sx, sy); ctx.rotate(sa);
+        drawChrome(-3, -2, 6.5, 11, 3, slv, env, { mud: player.mudStain * 0.4, phase: ph });
+        ctx.translate(0, 8.5); ctx.rotate(ea);
+        drawChrome(-2.6, -1, 5.4, 10, 2.5, skin, env, { mud: player.mudStain * 0.3, phase: ph + 0.2 });
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0.3, 9.4, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBoy(x, y, phase, idle) {
+        if (player.invuln > 0 && Math.floor(game.worldTime * 16) % 2 === 0) return;
+        var env = getEnv();
+        var st = game.style;
+        var wind = game.weather === 'WIND' ? 1.5 : game.weather === 'STORM' ? 0.85 : 0.45;
+        var cfg = {
+          skin: '#d4956a', skinB: '#b87a52', shirt: '#dc2626', slv: '#b91c1c', shorts: '#1e3a8a',
+          shoe: { boot: false, sneak: false, col: '#d4956a', trim: '#fde047' }
+        };
+        if (st === 'raincoat') {
+          cfg.shirt = '#f59e0b'; cfg.slv = '#d97706'; cfg.shorts = '#1e293b';
+          cfg.shoe = { boot: true, sneak: false, col: '#0284c7', trim: '#fef08a' };
+        } else if (st === 'kurta') {
+          cfg.shirt = '#fef3c7'; cfg.slv = '#fde68a'; cfg.shorts = '#7f1d1d';
+        } else if (st === 'sprinter') {
+          cfg.shirt = '#0f766e'; cfg.slv = '#0d9488'; cfg.shorts = '#111827';
+          cfg.shoe = { boot: false, sneak: true, col: '#0f172a', trim: '#38bdf8' };
+        }
+
+        var run = !idle && player.mudState === 'RUN';
+        var bob = run && player.onGround && !player.ducking ? -Math.abs(Math.cos(phase)) * 4 : 0;
+        var sw = run ? Math.sin(phase) : 0;
+        var bh = idle ? 0.08 : (run ? sw * 0.7 : -0.4);
+        var fh = idle ? -0.06 : (run ? -sw * 0.7 : 0.45);
+        var bk = idle ? 0.06 : (run ? Math.max(0.08, (1 - Math.cos(phase)) * 0.45) : 0.4);
+        var fk = idle ? 0.05 : (run ? Math.max(0.08, (1 + Math.cos(phase)) * 0.45) : 0.3);
+
+        ctx.save();
+        ctx.translate(x, y + bob);
+
+        if (game.surgeTimer > 0) {
+          var sg = radGrad(ctx, 0, -36, 4, 0, -36, 54, [[0, 'rgba(254,240,138,0.5)'], [1, 'rgba(245,158,11,0)']]);
+          ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, -36, 54, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (player.onGround && !player.falling) {
+          ctx.fillStyle = 'rgba(0,0,0,0.32)';
+          ctx.beginPath(); ctx.ellipse(0, -bob + 1.5, player.mudState === 'SLIP' ? 28 : 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (player.mudState === 'SKID') { ctx.translate(0, -3); ctx.rotate(-0.32); }
+        else if (player.mudState === 'SLIP') { ctx.translate(0, -8); ctx.rotate(-1.25); }
+        else if (player.mudState === 'GETUP') { ctx.translate(0, -4); ctx.rotate(-0.34); }
+        else if (player.ducking) { ctx.translate(0, 10); ctx.rotate(0.28); }
+        else if (game.weather === 'WIND' && run) ctx.rotate(0.18);
+        else if (run) ctx.rotate(0.08);
+
+        if (st === 'kurta') drawRibbon(-6, -48, 32, 6, '#0f766e', '#fbbf24', 8.5, wind);
+        else if (st === 'sprinter') drawRibbon(-8, -66, 26, 3.6, '#f43f5e', '#fde68a', 11, wind * 1.1);
+
+        drawArm(-4, -46, idle ? 0.14 : -sw * 0.8, -0.75, cfg.slv, cfg.skinB, env, 1.1);
+        drawLeg(-3, -25, bh, bk, cfg.shorts, cfg.skinB, cfg.shoe, env, 0.8);
+
+        if (st === 'raincoat') drawChrome(-19, -47, 11, 19, 4, '#0f766e', env, { keepBase: true, phase: 0.6 });
+        drawChrome(-10, -31, 20, 12, 4, cfg.shorts, env, { mud: player.mudStain * 0.85, phase: 0.7 });
+        drawChrome(-12, -50, 24, st === 'kurta' ? 28 : 24, 7, cfg.shirt, env, { mud: player.mudStain * 0.6, phase: 0 });
+        if (st === 'classic') drawRibbon(-9, -28, 10, 4, '#b91c1c', '#ef4444', 10, wind * 0.5);
+        if (st === 'sprinter') { ctx.fillStyle = '#f43f5e'; ctx.fillRect(-10, -41, 20, 5); }
+
+        drawLeg(3, -25, fh, fk, cfg.shorts, cfg.skin, cfg.shoe, env, 0.2);
+        drawChrome(-10, -72, 22, 22, 11, cfg.skin, env, { mud: player.mudStain * 0.2, phase: 0.2 });
+
+        if (st === 'raincoat') {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc(0, -62, 13.5, Math.PI * 0.5, Math.PI * 1.9); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(0.5, -65, 11.6, Math.PI * 0.88, Math.PI * 2.08); ctx.fill();
+          if (st === 'sprinter') { ctx.fillStyle = '#f43f5e'; drawRoundRect(ctx, -10.5, -68, 22.5, 3.6, 1.8); ctx.fill(); }
+        }
+
+        // Expressive eye & mouth
+        var shock = player.mudState === 'SKID' || player.mudState === 'SLIP';
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(6.2, -61, shock ? 3.2 : 2.5, shock ? 3.5 : 2.7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(6.8, -60.8, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (shock) { ctx.fillStyle = '#7f1d1d'; ctx.ellipse(6.6, -55, 2.3, 2.6, 0, 0, Math.PI * 2); ctx.fill(); }
+        else { ctx.arc(5.5, -56.6, 3.2, 0.1, Math.PI * 0.7); ctx.stroke(); }
+
+        drawArm(1.5, -45.5, idle ? -0.14 : sw * 0.8, -0.75, cfg.slv, cfg.skin, env, 0.4);
+        ctx.restore();
+      }
+
+      /* ---------------------------------------------------------------------
+         8. UPDATE LOOP & SPAWNERS
       --------------------------------------------------------------------- */
       function ensureGround() {
-        while (!groundSegs.length || groundSegs[groundSegs.length - 1].x + groundSegs[groundSegs.length - 1].w < W + 460) {
+        while (!groundSegs.length || groundSegs[groundSegs.length - 1].x + groundSegs[groundSegs.length - 1].w < W + 480) {
           var last = groundSegs[groundSegs.length - 1];
-          var startX = last ? last.x + last.w : 0;
+          var sx = last ? last.x + last.w : 0;
           var prevGap = last ? last.gap : false;
-          var nearHome = game.distance > game.nextHomeDist - 85;
-          if (!nearHome && !prevGap && game.distance > 35 && Math.random() < 0.24) {
-            // Fairly scale gap width down during windy slowdown
-            var gapScale = game.weather === 'WIND' ? 0.68 : 1.0;
-            groundSegs.push({ x: startX, w: (88 + Math.random() * 62) * gapScale, gap: true });
+          var gapChance = Math.min(0.32, 0.18 + game.tier * 0.025);
+          if (!prevGap && game.distance > 40 && Math.random() < gapChance) {
+            var gScale = game.weather === 'WIND' ? 0.66 : 1.0;
+            groundSegs.push({ x: sx, w: (82 + Math.random() * 56) * gScale, gap: true });
           } else {
-            groundSegs.push({ x: startX, w: 300 + Math.random() * 320, gap: false });
+            groundSegs.push({ x: sx, w: 300 + Math.random() * 300, gap: false });
           }
         }
       }
@@ -1699,480 +1828,385 @@
         return false;
       }
 
-      // Helper: articulated two-segment leg (thigh + calf + foot/boot/sneaker)
-      function drawArticulatedLeg(hipX, hipY, hipAng, kneeAng, pantColor, skinColor, shoeCfg, env, phase) {
-        ctx.save();
-        ctx.translate(hipX, hipY);
-        ctx.rotate(hipAng);
+      var spawnTimer = 1.2, starTimer = 0.8;
+      function update(dt) {
+        game.worldTime += dt;
+        game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+        game.timeTimer += dt;
+        if (game.timeTimer > 22) { game.timeTimer = 0; game.timeIdx = (game.timeIdx + 1) % TIMES.length; }
 
-        // Thigh segment
-        drawPBRChromeShape(-4, -2, 8.5, 14.5, 4, pantColor, env, { mud: player.mudStain * 0.8, phase: phase });
-
-        // Knee pivot
-        ctx.translate(0, 11.5);
-        ctx.rotate(kneeAng);
-
-        // Calf / boot shaft
-        var lowerColor = shoeCfg.isBoot ? shoeCfg.color : skinColor;
-        drawPBRChromeShape(-3.5, -1, 7.5, 13.5, 3.5, lowerColor, env, { mud: player.mudStain, phase: phase + 0.35 });
-
-        if (shoeCfg.isBoot) {
-          // Glossy rain boot cuff + foot
-          ctx.fillStyle = shoeCfg.trim;
-          drawRoundRect(ctx, -4.2, -1.5, 9, 3.4, 1.5);
-          ctx.fill();
-          drawPBRChromeShape(-4.5, 10, 13.5, 6.2, 3, shoeCfg.color, env, { mud: player.mudStain * 0.9, phase: phase + 0.5 });
-        } else if (shoeCfg.isSneaker) {
-          // Athletic sneaker with glowing cyan sole trim
-          drawPBRChromeShape(-4.5, 10.2, 13.5, 5.6, 2.8, shoeCfg.color, env, { keepBase: true, mud: player.mudStain * 0.8, phase: phase + 0.5 });
-          ctx.fillStyle = shoeCfg.trim;
-          drawRoundRect(ctx, -4.2, 13.8, 12.8, 2.2, 1);
-          ctx.fill();
-        } else {
-          // Barefoot with subtle wet highlight & mud dip
-          drawPBRChromeShape(-3.5, 10.5, 11.5, 4.8, 2.4, skinColor, env, { mud: Math.min(1, player.mudStain + 0.25), phase: phase + 0.6 });
+        // Rain pool
+        var activeRain = avgFrameMs > 24 ? 75 : (W < 500 ? 105 : 150);
+        var wX = game.weather === 'WIND' ? -300 : game.weather === 'STORM' ? -210 : -110;
+        for (var ri = 0; ri < activeRain; ri++) {
+          var r = rainPool[ri];
+          r.x += wX * dt; r.y += r.spd * dt;
+          if (r.y > H + 20 || r.x < -30) { r.x = Math.random() * (W + 240); r.y = -20; }
         }
-        ctx.restore();
-      }
-
-      // Helper: articulated arm (sleeve + forearm + hand)
-      function drawArticulatedArm(shX, shY, shAng, elAng, sleeveColor, skinColor, env, phase) {
-        ctx.save();
-        ctx.translate(shX, shY);
-        ctx.rotate(shAng);
-        drawPBRChromeShape(-3.2, -2, 6.8, 11.5, 3.2, sleeveColor, env, { mud: player.mudStain * 0.45, phase: phase });
-        ctx.translate(0, 8.8);
-        ctx.rotate(elAng);
-        drawPBRChromeShape(-2.8, -1, 5.6, 10.5, 2.8, skinColor, env, { mud: player.mudStain * 0.35, phase: phase + 0.3 });
-        // Hand
-        ctx.fillStyle = skinColor;
-        ctx.beginPath();
-        ctx.arc(0.4, 9.8, 3.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Helper: flowing cloth ribbon (gamcha scarf, headband tails, or fluttering hem)
-      function drawFlowingRibbon(ox, oy, length, width, colorA, colorB, waveFreq, windStrength) {
-        var t = game.worldTime;
-        var w1 = Math.sin(t * waveFreq) * (4 + windStrength * 3.2);
-        var w2 = Math.cos(t * (waveFreq * 1.15) + 0.9) * (6 + windStrength * 4.4);
-        var stretch = length * (0.78 + windStrength * 0.36);
-
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        ctx.strokeStyle = colorA;
-        ctx.lineWidth = width;
-        ctx.beginPath();
-        ctx.moveTo(ox, oy);
-        ctx.bezierCurveTo(
-          ox - stretch * 0.34, oy + w1 * 0.55 - windStrength * 2,
-          ox - stretch * 0.68, oy + w2 - windStrength * 4,
-          ox - stretch, oy + w1 * 0.9 - windStrength * 2.5
-        );
-        ctx.stroke();
-
-        // Thin zari / accent stripe
-        ctx.strokeStyle = colorB;
-        ctx.lineWidth = Math.max(1.2, width * 0.28);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Upgraded expressive multi-style PBR Chrome runner
-      function drawBoyPBR(x, y, phase) {
-        if (player.invuln > 0 && Math.floor(game.worldTime * 16) % 2 === 0) return;
-        var env = getEnvColors();
-        var style = game.playerStyle || 'classic';
-        var isIdle = game.mode === 'SCENE' && (game.scene === 2 || game.scene === 3);
-        var isWind = game.weather === 'WIND';
-        var windStrength = isWind ? 1.55 : (game.weather === 'STORM' ? 0.85 : 0.42);
-        var running = !isIdle && player.mudState === 'RUN';
-
-        // Per-style palette & gear config
-        var cfg = {
-          skin: '#d4956a',
-          skinBack: '#b87a52',
-          shirt: '#dc2626',
-          sleeve: '#b91c1c',
-          shorts: '#1e3a8a',
-          hair: '#0f172a',
-          shoe: { isBoot: false, isSneaker: false, color: '#d4956a', trim: '#fde047' },
-          stripe: null
-        };
-        if (style === 'raincoat') {
-          cfg.shirt = '#f59e0b';
-          cfg.sleeve = '#d97706';
-          cfg.shorts = '#1e293b';
-          cfg.shoe = { isBoot: true, isSneaker: false, color: '#0284c7', trim: '#fef08a' };
-        } else if (style === 'kurta') {
-          cfg.shirt = '#fef3c7';
-          cfg.sleeve = '#fde68a';
-          cfg.shorts = '#7f1d1d';
-          cfg.shoe = { isBoot: false, isSneaker: false, color: '#d4956a', trim: '#f59e0b' };
-        } else if (style === 'runner') {
-          cfg.shirt = '#0f766e';
-          cfg.sleeve = '#0d9488';
-          cfg.shorts = '#111827';
-          cfg.stripe = '#f43f5e';
-          cfg.shoe = { isBoot: false, isSneaker: true, color: '#0f172a', trim: '#38bdf8' };
+        for (var li = 0; li < leaves.length; li++) {
+          var lf = leaves[li];
+          lf.x -= lf.spd * dt; lf.y += Math.sin(game.worldTime * 3 + li) * 40 * dt; lf.rot += dt * 3;
+          if (lf.x < -20) { lf.x = W + 20; lf.y = Math.random() * groundY; }
+        }
+        for (var si = splashes.length - 1; si >= 0; si--) {
+          var p = splashes[si]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 650 * dt; p.life -= dt;
+          if (p.life <= 0) splashes.splice(si, 1);
+        }
+        for (var st = steamPuffs.length - 1; st >= 0; st--) {
+          var sf = steamPuffs[st]; sf.x += sf.vx * dt; sf.y += sf.vy * dt; sf.r += 14 * dt; sf.life -= dt; sf.a -= dt * 0.14;
+          if (sf.life <= 0 || sf.a <= 0) steamPuffs.splice(st, 1);
+        }
+        for (var fi = floatTexts.length - 1; fi >= 0; fi--) {
+          var ft = floatTexts[fi]; ft.y += ft.vy * dt; ft.life -= dt;
+          if (ft.life <= 0) floatTexts.splice(fi, 1);
         }
 
-        // Dynamic stride angles
-        var bob = running && player.onGround && !player.ducking ? -Math.abs(Math.cos(phase)) * 4.2 : 0;
-        var stride = running ? Math.sin(phase) : 0;
-        var backHipAng = isIdle ? 0.08 : (running ? stride * 0.72 : -0.35);
-        var frontHipAng = isIdle ? -0.06 : (running ? -stride * 0.72 : 0.42);
-        var backKneeAng = isIdle ? 0.06 : (running ? Math.max(0.08, (1 - Math.cos(phase)) * 0.45) : 0.55);
-        var frontKneeAng = isIdle ? 0.05 : (running ? Math.max(0.08, (1 + Math.cos(phase)) * 0.45) : 0.32);
+        // Lightning during Storm
+        if (game.weather === 'STORM' && (game.mode === 'PLAYING' || game.mode === 'STORY' || game.mode === 'TITLE')) {
+          game.nextLightning -= dt;
+          if (game.nextLightning <= 0) {
+            game.lightningAlpha = 0.85;
+            game.nextLightning = 5 + Math.random() * 6;
+            game.lightningPts = [];
+            var lx = W * (0.2 + Math.random() * 0.6), ly = 0;
+            for (var k = 0; k < 7; k++) { game.lightningPts.push({ x: lx, y: ly }); lx += (Math.random() - 0.5) * 44; ly += groundY / 7; }
+            if (game.mode === 'PLAYING') { Sound.thunder(); safeVibrate(25); }
+          }
+        }
+        game.lightningAlpha = Math.max(0, game.lightningAlpha - dt * 2.2);
 
-        if (player.ducking && running) {
-          backHipAng = 0.65; backKneeAng = 1.05;
-          frontHipAng = -0.35; frontKneeAng = 0.95;
-        } else if (player.mudState === 'SKID') {
-          backHipAng = -0.58; frontHipAng = 0.72;
-          backKneeAng = 0.12; frontKneeAng = 0.18;
+        if (game.mode === 'STORY') {
+          game.storyTimer += dt;
+          ui.storyFill.style.width = Math.min(100, (game.storyTimer / 5.5) * 100) + '%';
+          if (game.storyTimer >= 5.5) {
+            if (game.storyIdx < STORY_SLIDES.length - 1) { game.storyIdx++; game.storyTimer = 0; updateStoryUI(); }
+            else startRace();
+          }
+          if (game.storyIdx === 2 && Math.random() < 0.35) spawnSteam(W * 0.78, H * 0.56, 36);
+          return;
+        }
+
+        if (game.mode === 'TITLE') {
+          game.scrollX += 64 * dt;
+          return;
+        }
+
+        if (game.mode === 'SCENE') {
+          if (game.sceneIdx === 2 && Math.random() < 0.35) spawnSteam(W * 0.62, H * 0.54, 42);
+          if (game.sceneIdx === 4) {
+            if (Math.random() < 0.55) spawnSteam(W * 0.5, H * 0.44, 110);
+            for (var wi = 0; wi < winDrops.length; wi++) {
+              winDrops[wi].y += winDrops[wi].spd * dt;
+              if (winDrops[wi].y > 1.05) { winDrops[wi].y = -0.05; winDrops[wi].x = Math.random(); }
+            }
+          }
+          return;
+        }
+
+        if (game.mode !== 'PLAYING') return;
+
+        // Weather cycle
+        game.weatherTimer -= dt;
+        if (game.weatherTimer <= 0) {
+          game.weather = WEATHER_ORDER[(WEATHER_ORDER.indexOf(game.weather) + 1) % WEATHER_ORDER.length];
+          game.weatherTimer = 11 + Math.random() * 6;
+          Sound.updateAmbience(game.weather, true);
+        }
+
+        // Surge & Speed
+        if (game.surgeTimer > 0) game.surgeTimer = Math.max(0, game.surgeTimer - dt);
+        var tierSpeed = 300 + (game.tier - 1) * 38;
+        var windScale = game.weather === 'WIND' && game.surgeTimer <= 0 ? 0.58 : 1.0;
+        var surgeBoost = game.surgeTimer > 0 ? 1.38 : 1.0;
+        var speed = tierSpeed * windScale * surgeBoost * (player.mudState === 'SLIP' ? 0.15 : player.mudState === 'SKID' ? 0.45 : 1);
+
+        game.scrollX += speed * dt;
+        game.distance += speed * dt * 0.085;
+
+        // Tier escalation
+        var newTier = 1;
+        for (var ti = 0; ti < TIER_MARKS.length; ti++) if (game.distance >= TIER_MARKS[ti]) newTier = ti + 1;
+        if (newTier > game.tier) {
+          game.tier = newTier;
+          showToast('🔥 TIER ' + game.tier + '!');
+          Sound.chime(game.tier);
+        }
+
+        // Personal Best celebration mid-run
+        if (!game.newRecordShown && game.bestDist > 20 && game.distance > game.bestDist) {
+          game.newRecordShown = true;
+          showToast('🏆 NEW BEST!');
+          Sound.surgeChord();
+        }
+
+        // Wash mud off gradually in rain
+        player.mudStain = Math.max(0, player.mudStain - dt * (game.weather === 'STORM' ? 0.16 : 0.08));
+        player.invuln = Math.max(0, player.invuln - dt);
+        player.mudImmune = Math.max(0, player.mudImmune - dt);
+        player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
+        if (player.ducking) { player.duckTimer -= dt; if (player.duckTimer <= 0) player.ducking = false; }
+
+        // Mud slip state machine
+        if (player.mudState === 'SKID') {
+          player.mudTimer -= dt;
+          if (player.mudTimer <= 0) { player.mudState = 'SLIP'; player.mudTimer = 0.72; Sound.mudFall(); addFloatText('TAP JUMP!', player.x, player.y - 72, '#fca5a5'); }
         } else if (player.mudState === 'SLIP') {
-          backHipAng = 0.25; frontHipAng = -0.45;
-          backKneeAng = 0.55; frontKneeAng = 0.4;
+          player.mudTimer -= dt;
+          if (player.mudTimer <= 0) { player.mudState = 'GETUP'; player.mudTimer = 0.35; }
+        } else if (player.mudState === 'GETUP') {
+          player.mudTimer -= dt;
+          if (player.mudTimer <= 0) { player.mudState = 'RUN'; player.mudImmune = 0.9; game.slipsRecovered++; }
         }
 
-        var backArmAng = isIdle ? 0.16 : (player.mudState === 'SKID' ? -1.45 : -stride * 0.82);
-        var frontArmAng = isIdle ? -0.18 : (player.mudState === 'SKID' ? -1.2 : stride * 0.82);
-        var elbowBend = player.mudState === 'SKID' ? -0.35 : (style === 'runner' ? -1.05 : -0.78);
-
-        ctx.save();
-        ctx.translate(x, y + bob);
-
-        // Soft grounded contact shadow
+        // Player physics
         if (player.onGround && !player.falling) {
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
-          ctx.beginPath();
-          ctx.ellipse(0, -bob + 1.5, player.mudState === 'SLIP' ? 28 : 16, 4.2, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
+          player.coyote = 0.1; player.jumpsLeft = 2;
+          player.runPhase += dt * speed * 0.04;
+          var sp = Math.floor(player.runPhase / Math.PI);
+          if (sp !== player.lastStep && player.mudState === 'RUN') { player.lastStep = sp; Sound.step(); }
+        } else player.coyote = Math.max(0, player.coyote - dt);
 
-        // Body posture tilt
-        if (player.mudState === 'SKID') { ctx.translate(0, -3); ctx.rotate(-0.32); }
-        else if (player.mudState === 'SLIP') { ctx.translate(0, -9); ctx.rotate(-1.22); }
-        else if (player.mudState === 'GETUP') { ctx.translate(0, -4); ctx.rotate(-0.34); }
-        else if (player.ducking) { ctx.translate(0, 11); ctx.rotate(0.26); }
-        else if (style === 'runner' && running) { ctx.rotate(isWind ? 0.26 : 0.16); }
-        else if (isWind && running) { ctx.rotate(0.2); }
-        else if (running) { ctx.rotate(0.08); }
-
-        // Flowing rear accessories (drawn behind torso)
-        if (style === 'kurta') {
-          drawFlowingRibbon(-6, -48, 34, 6.2, '#0f766e', '#fbbf24', 8.5, windStrength);
-          drawFlowingRibbon(-6, -45, 24, 4.8, '#881337', '#fde68a', 9.4, windStrength);
-        } else if (style === 'runner') {
-          drawFlowingRibbon(-8, -66, 26, 3.6, '#f43f5e', '#fde68a', 11, windStrength * 1.15);
-          drawFlowingRibbon(-8, -64, 18, 2.8, '#e11d48', '#fff', 12.2, windStrength * 1.15);
-        }
-
-        // Back arm & back leg
-        drawArticulatedArm(-4, -46, backArmAng, elbowBend, cfg.sleeve, cfg.skinBack, env, 1.3);
-        drawArticulatedLeg(-3, -26, backHipAng, backKneeAng, cfg.shorts, cfg.skinBack, cfg.shoe, env, 0.9);
-
-        // Raincoat backpack
-        if (style === 'raincoat') {
-          drawPBRChromeShape(-20, -48, 12, 20, 5, '#0f766e', env, { keepBase: true, mud: player.mudStain * 0.4, phase: 0.7 });
-          ctx.fillStyle = '#fde047';
-          drawRoundRect(ctx, -19, -43, 9, 2.5, 1);
-          ctx.fill();
-        }
-
-        // Shorts / lower garment
-        drawPBRChromeShape(-10, -31, 20, 12.5, 4.5, cfg.shorts, env, { mud: player.mudStain * 0.85, phase: 0.8 });
-
-        // Main Torso (tailored silhouette per style)
-        if (style === 'raincoat') {
-          // Slightly flared rain poncho coat
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(-9, -51);
-          ctx.lineTo(10, -51);
-          ctx.lineTo(14.5, -24);
-          ctx.lineTo(-14.5, -24);
-          ctx.closePath();
-          ctx.fillStyle = cfg.shirt;
-          ctx.fill();
-          ctx.restore();
-          drawPBRChromeShape(-12.5, -51, 25, 27, 8, cfg.shirt, env, { mud: player.mudStain * 0.55, phase: 0 });
-          // Center snap buttons placket
-          ctx.fillStyle = '#78350f';
-          for (var bt = 0; bt < 3; bt++) {
-            ctx.beginPath();
-            ctx.arc(3.5, -44 + bt * 7, 1.3, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else if (style === 'kurta') {
-          // Classic ivory kurta with fluttering side tail & gold placket
-          drawPBRChromeShape(-11.5, -51, 23, 29, 6.5, cfg.shirt, env, { mud: player.mudStain * 0.6, phase: 0 });
-          drawFlowingRibbon(-9, -24, 14, 7, '#fde68a', '#f59e0b', 10, windStrength * 0.65);
-          ctx.fillStyle = '#d97706';
-          ctx.fillRect(3.2, -50, 2.4, 12);
-          ctx.fillStyle = '#0f766e';
-          drawRoundRect(ctx, -10.5, -51, 21, 5.5, 3);
-          ctx.fill();
-        } else if (style === 'runner') {
-          // Tapered pro-sprinter jersey with diagonal stripe
-          drawPBRChromeShape(-11.5, -50, 23, 24, 7, cfg.shirt, env, { mud: player.mudStain * 0.5, phase: 0 });
-          ctx.save();
-          drawRoundRect(ctx, -11.5, -50, 23, 24, 7);
-          ctx.clip();
-          ctx.fillStyle = cfg.stripe;
-          ctx.beginPath();
-          ctx.moveTo(-12, -32);
-          ctx.lineTo(14, -48);
-          ctx.lineTo(14, -40);
-          ctx.lineTo(-12, -25);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#38bdf8';
-          ctx.fillRect(-12, -29, 24, 2.2);
-          ctx.restore();
-        } else {
-          // Classic boy red t-shirt + fluttering wet hem
-          drawPBRChromeShape(-11.5, -50, 23, 23.5, 6.5, cfg.shirt, env, { mud: player.mudStain * 0.65, phase: 0 });
-          drawFlowingRibbon(-9, -28, 10, 4.5, '#b91c1c', '#ef4444', 11, windStrength * 0.5);
-          // Crew neck collar trim
-          ctx.strokeStyle = '#fecaca';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(1.5, -49, 6.2, 0.15, Math.PI - 0.15);
-          ctx.stroke();
-        }
-
-        // Front leg
-        drawArticulatedLeg(3, -26, frontHipAng, frontKneeAng, cfg.shorts, cfg.skin, cfg.shoe, env, 0.25);
-
-        // Head
-        drawPBRChromeShape(-10, -72, 22, 22, 11, cfg.skin, env, { mud: player.mudStain * 0.2, phase: 0.2 });
-
-        // Headwear / Wet Hair per style
-        if (style === 'raincoat') {
-          // Rounded waterproof yellow hood framing face
-          ctx.save();
-          ctx.fillStyle = safeLinGrad(ctx, -12, -74, 12, -52, [[0, '#fde047'], [0.6, '#f59e0b'], [1, '#b45309']]);
-          ctx.beginPath();
-          ctx.arc(0, -62, 13.5, Math.PI * 0.48, Math.PI * 1.92);
-          ctx.lineTo(11.5, -67);
-          ctx.arc(1, -61, 10.6, Math.PI * 1.72, Math.PI * 0.78, true);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = env.rim;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          // Hood drawstrings
-          ctx.strokeStyle = '#fef9c3';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(4, -52);
-          ctx.lineTo(6.5, -43);
-          ctx.stroke();
-          ctx.restore();
-        } else {
-          // Short wet black hair with wind-swept front tuft
-          ctx.save();
-          ctx.fillStyle = cfg.hair;
-          ctx.beginPath();
-          ctx.arc(0.5, -64.5, 11.6, Math.PI * 0.88, Math.PI * 2.08);
-          ctx.lineTo(12.2, -67.5);
-          ctx.quadraticCurveTo(6, -73, -4, -71);
-          ctx.lineTo(-12.5 - windStrength * 2.4, -67 + Math.sin(game.worldTime * 10) * 1.2);
-          ctx.closePath();
-          ctx.fill();
-          // Wet hair highlight streak
-          ctx.strokeStyle = 'rgba(224, 242, 254, 0.5)';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(1.5, -64.5, 9.8, Math.PI * 1.15, Math.PI * 1.78);
-          ctx.stroke();
-          ctx.restore();
-
-          if (style === 'runner') {
-            // Crimson athletic headband
-            ctx.fillStyle = '#f43f5e';
-            drawRoundRect(ctx, -10.4, -68.2, 22.6, 3.8, 1.8);
-            ctx.fill();
+        if (player.jumpBuffer > 0 && player.mudState === 'RUN') {
+          if (player.coyote > 0) {
+            player.vy = -590 * (game.weather === 'WIND' ? 0.88 : 1);
+            player.onGround = false; player.coyote = 0; player.jumpsLeft = 1; player.jumpBuffer = 0; player.ducking = false;
+            Sound.jump(false); safeVibrate(12); spawnSplash(player.x, groundY, 6, '#bae6fd', -40);
+          } else if (player.jumpsLeft > 0) {
+            player.vy = -520; player.jumpsLeft = 0; player.jumpBuffer = 0; player.ducking = false;
+            Sound.jump(true); safeVibrate(14);
           }
         }
 
-        // Expressive Face
-        var isShocked = player.mudState === 'SKID' || player.mudState === 'SLIP';
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(6.2, -61, isShocked ? 3.2 : 2.5, isShocked ? 3.5 : 2.8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(isShocked ? 6.8 : 7.0, -60.8, isShocked ? 1.5 : 1.35, 0, Math.PI * 2);
-        ctx.fill();
-        // Eye glint
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(7.4, -61.5, 0.55, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Warm cheek + mouth
-        ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
-        ctx.beginPath();
-        ctx.ellipse(3.6, -57.2, 2.3, 1.3, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#451a03';
-        ctx.lineWidth = 1.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        if (isShocked) {
-          ctx.fillStyle = '#7f1d1d';
-          ctx.ellipse(6.6, -55, 2.4, 2.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (isWind) {
-          ctx.moveTo(4.2, -55.5);
-          ctx.quadraticCurveTo(6.8, -56.6, 9, -55.2);
-          ctx.stroke();
-        } else {
-          ctx.arc(5.5, -56.6, 3.3, 0.1, Math.PI * 0.68);
-          ctx.stroke();
+        if (!player.onGround || player.falling) {
+          player.y += player.vy * dt;
+          player.vy += 1550 * (game.weather === 'WIND' ? 0.72 : 1) * dt;
+          if (!player.falling && player.y >= groundY && !isOverGap(player.x)) {
+            player.y = groundY; player.vy = 0; player.onGround = true;
+            spawnSplash(player.x, groundY, 7, '#bae6fd', -50);
+          }
+        } else if (isOverGap(player.x) && game.surgeTimer <= 0) {
+          player.falling = true; player.onGround = false;
         }
 
-        // Front arm (in front of torso)
-        drawArticulatedArm(1.5, -45.5, frontArmAng, elbowBend, cfg.sleeve, cfg.skin, env, 0.4);
+        if (player.falling && player.y > H + 60) {
+          game.hearts--;
+          if (game.hearts <= 0) { triggerGameOver('Slipped into a rushing monsoon channel!'); return; }
+          player.falling = false; player.y = groundY - 90; player.vy = 0; player.invuln = 1.6;
+          showToast('💧 Hold on! ' + game.hearts + ' hearts left');
+        }
 
-        ctx.restore();
+        // Scroll & spawn ground, obstacles, pickups
+        for (var gi = groundSegs.length - 1; gi >= 0; gi--) {
+          groundSegs[gi].x -= speed * dt;
+          if (groundSegs[gi].x + groundSegs[gi].w < -160) groundSegs.splice(gi, 1);
+        }
+        ensureGround();
+
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          var r = Math.random();
+          if (r < 0.25) obstacles.push({ type: 'mud', x: W + 60, w: 68, h: 12, hit: false });
+          else if (r < 0.48) obstacles.push({ type: 'puddle', x: W + 60, w: 74, h: 10, hit: false });
+          else if (r < 0.76) obstacles.push({ type: 'log', x: W + 60, w: 46, h: 30, hit: false });
+          else obstacles.push({ type: 'arch', x: W + 60, w: 76, h: 48, hit: false });
+          spawnTimer = Math.max(0.95, 1.75 - game.tier * 0.12) + Math.random() * 0.5;
+        }
+
+        starTimer -= dt;
+        if (starTimer <= 0) {
+          var isHeart = game.hearts < 3 && Math.random() < 0.12;
+          pickups.push({ type: isHeart ? 'heart' : 'star', x: W + 50, y: groundY - (Math.random() < 0.5 ? 36 : 98), p: Math.random() * 6.28, got: false });
+          starTimer = 0.65 + Math.random() * 0.55;
+        }
+
+        // Collisions
+        var pH = player.ducking ? 34 : 66;
+        var pT = player.y - pH, pB = player.y, pL = player.x - 13, pR = player.x + 13;
+
+        for (var oi = obstacles.length - 1; oi >= 0; oi--) {
+          var ob = obstacles[oi];
+          ob.x -= speed * dt;
+          if (!ob.hit && ob.x < pR && ob.x + ob.w > pL) {
+            if (ob.type === 'puddle' && player.onGround) {
+              ob.hit = true; Sound.splash(); spawnSplash(player.x, groundY, 12, '#bae6fd', -60);
+            } else if (ob.type === 'mud' && player.onGround && player.mudState === 'RUN' && player.mudImmune <= 0 && game.surgeTimer <= 0) {
+              ob.hit = true; player.mudState = 'SKID'; player.mudTimer = 0.28; player.mudStain = 0.95;
+              Sound.mudSkid(); safeVibrate([20, 20, 25]); spawnSplash(player.x, groundY, 10, '#5c3419', -70);
+            } else if (ob.type === 'log' && pB > groundY - ob.h) {
+              ob.hit = true;
+              if (game.surgeTimer > 0) { Sound.splash(); spawnSplash(ob.x + 20, groundY - 14, 14, '#fde047', 60); }
+              else if (player.invuln <= 0) {
+                game.hearts--; player.invuln = 1.4; game.shakeTimer = 0.28; Sound.thud(); safeVibrate([40, 25, 45]);
+                if (game.hearts <= 0) { triggerGameOver('Tripped on a rain-slicked log!'); return; }
+              }
+            } else if (ob.type === 'arch' && pT < groundY - 46) {
+              ob.hit = true;
+              if (game.surgeTimer > 0) { spawnSplash(ob.x + 30, groundY - 60, 12, '#fde047', 40); }
+              else if (player.invuln <= 0) {
+                game.hearts--; player.invuln = 1.4; game.shakeTimer = 0.24; Sound.thud(); safeVibrate([35, 25, 40]);
+                if (game.hearts <= 0) { triggerGameOver('Caught on low monsoon bamboo!'); return; }
+              }
+            }
+          }
+          if (ob.x + ob.w < -80) obstacles.splice(oi, 1);
+        }
+
+        for (var pi = pickups.length - 1; pi >= 0; pi--) {
+          var pk = pickups[pi];
+          pk.x -= speed * dt;
+          if (game.surgeTimer > 0 && pk.type === 'star') {
+            var dx = player.x - pk.x, dy = (player.y - 34) - pk.y;
+            if (Math.abs(dx) < 190) { pk.x += dx * dt * 6; pk.y += dy * dt * 6; }
+          }
+          if (!pk.got && Math.abs(pk.x - player.x) < 28 && Math.abs(pk.y - (player.y - 34)) < 42) {
+            pk.got = true;
+            if (pk.type === 'heart') {
+              game.hearts = Math.min(3, game.hearts + 1);
+              addFloatText('+1 ❤️', pk.x, pk.y - 12, '#fda4af'); Sound.surgeChord();
+            } else {
+              game.stars++; game.surgeCharge = Math.min(100, game.surgeCharge + 10);
+              Sound.chime(game.stars); spawnSplash(pk.x, pk.y, 6, '#fde68a', -20);
+            }
+            safeVibrate(12);
+          }
+          if (pk.got || pk.x < -50) pickups.splice(pi, 1);
+        }
+
+        syncHUD();
       }
 
-      function drawGround() {
-        var b = BIOMES[Math.floor(game.distance / 250) % BIOMES.length];
-        ctx.fillStyle = safeLinGrad(ctx, 0, groundY, 0, H, [[0, '#1e3a5f'], [1, '#09111e']]);
+      /* ---------------------------------------------------------------------
+         9. SCENE & WORLD RENDERERS
+      --------------------------------------------------------------------- */
+      function drawBackdrop() {
+        var t = TIMES[game.timeIdx];
+        ctx.fillStyle = linGrad(ctx, 0, 0, 0, groundY, [[0, t.top], [1, t.bot]]);
+        ctx.fillRect(0, 0, W, groundY);
+
+        // Distant glowing red-brick house & warm amber lantern on the far horizon
+        var hx = W * 0.84, hy = groundY - 46;
+        ctx.fillStyle = '#5c261b'; ctx.fillRect(hx, hy, 44, 46);
+        ctx.fillStyle = '#8b3a24';
+        ctx.beginPath(); ctx.moveTo(hx - 6, hy + 4); ctx.lineTo(hx + 22, hy - 18); ctx.lineTo(hx + 50, hy + 4); ctx.closePath(); ctx.fill();
+        var lg = radGrad(ctx, hx + 22, hy + 24, 3, hx + 22, hy + 24, 42, [[0, 'rgba(253,224,71,0.9)'], [0.5, 'rgba(245,158,11,0.35)'], [1, 'rgba(245,158,11,0)']]);
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(hx + 22, hy + 24, 42, 0, Math.PI * 2); ctx.fill();
+
+        // Aroma trail ribbon drifting from horizon house toward the player
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253,224,71,0.3)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (var x = 0; x <= W; x += 24) {
+          var y = groundY - 72 + Math.sin(x * 0.015 + game.worldTime * 3) * 18;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Biome parallax foliage
+        var bIdx = Math.floor(game.distance / 320) % BIOMES.length;
+        ctx.fillStyle = bIdx === 3 ? 'rgba(20,40,28,0.65)' : 'rgba(22,68,46,0.55)';
+        for (var i = 0; i < 10; i++) {
+          var tx = ((i * 150 - game.scrollX * 0.25) % (W + 200) + (W + 200)) % (W + 200) - 100;
+          ctx.fillRect(tx, groundY - (bIdx === 3 ? 130 : 42), bIdx === 3 ? 26 : 16, bIdx === 3 ? 130 : 42);
+        }
+
+        // Fireflies at Night
+        if (game.timeIdx === 2) {
+          for (var fi = 0; fi < fireflies.length; fi++) {
+            var f = fireflies[fi];
+            var a = 0.35 + Math.sin(game.worldTime * 3 + f.p) * 0.35;
+            ctx.fillStyle = 'rgba(253,224,71,' + a.toFixed(2) + ')';
+            ctx.beginPath(); ctx.arc(f.x % W, f.y % groundY, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      function drawGroundAndProps() {
+        var b = BIOMES[Math.floor(game.distance / 320) % BIOMES.length];
+        ctx.fillStyle = linGrad(ctx, 0, groundY, 0, H, [[0, '#1e3a5f'], [1, '#09111e']]);
         ctx.fillRect(0, groundY, W, H - groundY);
         for (var i = 0; i < groundSegs.length; i++) {
           var s = groundSegs[i];
           if (s.gap) {
-            ctx.fillStyle = 'rgba(226,232,240,0.34)'; ctx.fillRect(s.x, groundY + 14, s.w, 4); continue;
+            ctx.fillStyle = 'rgba(186,230,253,0.28)'; ctx.fillRect(s.x, groundY + 14, s.w, 4); continue;
           }
-          ctx.fillStyle = safeLinGrad(ctx, 0, groundY, 0, H, [[0, b.top], [1, b.bot]]);
+          ctx.fillStyle = linGrad(ctx, 0, groundY, 0, H, [[0, b.top], [1, b.bot]]);
           ctx.fillRect(s.x, groundY, s.w, H - groundY);
           ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(s.x, groundY, s.w, 5);
         }
-      }
 
-      function drawBoyPBR(x, y, phase) {
-        if (player.invuln > 0 && Math.floor(game.worldTime * 16) % 2 === 0) return;
-        var env = getEnvColors();
-        ctx.save();
-        ctx.translate(x, y);
-
-        if (player.mudState === 'SKID') { ctx.translate(0, -4); ctx.rotate(-0.34); }
-        else if (player.mudState === 'SLIP') { ctx.translate(0, -8); ctx.rotate(-1.28); }
-        else if (player.mudState === 'GETUP') { ctx.translate(0, -6); ctx.rotate(-0.38); }
-        else if (player.ducking) { ctx.translate(0, -8); ctx.rotate(-0.55); }
-        else if (game.weather === 'WIND') { ctx.rotate(0.18); }
-
-        var sw = player.mudState === 'RUN' ? Math.sin(phase) * 14 : 6;
-        // Limbs (wet skin with PBR chrome rim)
-        drawPBRChromeShape(-7 + sw * 0.5, -20, 8, 20, 4, '#c68642', env, { mud: player.mudStain, phase: 0.4 });
-        drawPBRChromeShape(0 - sw * 0.5, -20, 8, 20, 4, '#c68642', env, { mud: player.mudStain, phase: 1.2 });
-        // Navy shorts
-        drawPBRChromeShape(-11, -28, 22, 13, 4, '#1e3a8a', env, { mud: player.mudStain * 0.85, phase: 0.8 });
-        // Red t-shirt torso
-        drawPBRChromeShape(-12, -50, 24, 24, 6, '#dc2626', env, { mud: player.mudStain * 0.65, phase: 0 });
-        // Head
-        drawPBRChromeShape(-11, -70, 22, 22, 11, '#d4956a', env, { mud: player.mudStain * 0.25, phase: 0.2 });
-        // Short wet black hair
-        drawPBRChromeShape(-11, -72, 22, 10, 5, '#0f172a', env, { keepBase: false, phase: 0.5 });
-        // Eye
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(5, -60, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      function drawObstaclesAndStars() {
-        var env = getEnvColors();
-        for (var i = 0; i < obstacles.length; i++) {
-          var ob = obstacles[i];
-          if (ob.type === 'mud') {
-            drawPBRChromeShape(ob.x, groundY - 2, ob.w, 12, 6, '#452713', env, { keepBase: true, phase: i });
-          } else if (ob.type === 'puddle') {
-            ctx.fillStyle = 'rgba(147,197,253,0.46)';
-            ctx.beginPath(); ctx.ellipse(ob.x + ob.w * 0.5, groundY + 3, ob.w * 0.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+        var env = getEnv();
+        for (var oi = 0; oi < obstacles.length; oi++) {
+          var ob = obstacles[oi];
+          if (ob.type === 'mud') drawChrome(ob.x, groundY - 2, ob.w, 12, 6, '#452713', env, { keepBase: true });
+          else if (ob.type === 'puddle') {
+            ctx.fillStyle = 'rgba(147,197,253,0.44)';
+            ctx.beginPath(); ctx.ellipse(ob.x + ob.w * 0.5, groundY + 4, ob.w * 0.5, 6, 0, 0, Math.PI * 2); ctx.fill();
           } else if (ob.type === 'log') {
-            drawPBRChromeShape(ob.x, groundY - ob.h, ob.w, ob.h, 8, '#4a2e1b', env, { keepBase: true, phase: i });
+            drawChrome(ob.x, groundY - ob.h, ob.w, ob.h, 8, '#4a2e1b', env, { keepBase: true });
           } else {
-            ctx.fillStyle = '#3f2e21'; drawRoundRect(ctx, ob.x, groundY - 82, ob.w, 20, 6); ctx.fill();
-            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.ellipse(ob.x + ob.w * 0.5, groundY - 56, ob.w * 0.45, 16, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#5c3a21'; drawRoundRect(ctx, ob.x, groundY - 82, ob.w, 14, 5); ctx.fill();
+            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.ellipse(ob.x + ob.w * 0.5, groundY - 58, ob.w * 0.45, 14, 0, 0, Math.PI * 2); ctx.fill();
           }
         }
-        for (var s = 0; s < spiceStars.length; s++) {
-          var st = spiceStars[s]; if (st.collected) continue;
-          var sy = st.y + Math.sin(game.worldTime * 4 + st.phase) * 7;
-          ctx.fillStyle = safeRadGrad(ctx, st.x, sy, 2, st.x, sy, 18, [
-            [0, 'rgba(254,240,138,0.96)'], [0.45, 'rgba(245,158,11,0.48)'], [1, 'rgba(245,158,11,0)']
-          ]);
-          ctx.beginPath(); ctx.arc(st.x, sy, 18, 0, Math.PI * 2); ctx.fill();
+
+        for (var pi = 0; pi < pickups.length; pi++) {
+          var pk = pickups[pi]; if (pk.got) continue;
+          var py = pk.y + Math.sin(game.worldTime * 4 + pk.p) * 7;
+          if (pk.type === 'heart') {
+            ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('❤️', pk.x, py + 7);
+          } else {
+            ctx.fillStyle = radGrad(ctx, pk.x, py, 2, pk.x, py, 16, [[0, 'rgba(254,240,138,0.98)'], [1, 'rgba(245,158,11,0)']]);
+            ctx.beginPath(); ctx.arc(pk.x, py, 16, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
 
-      function drawWeatherFX() {
-        var windAng = game.weather === 'WIND' ? 14 : game.weather === 'STORM' ? 6 : 2;
-        var layers = [
-          { arr: rainBack, a: 0.16, lw: 0.9 },
-          { arr: rainMid, a: 0.30, lw: 1.3 },
-          { arr: rainFore, a: game.weather === 'DRIZZLE' ? 0.14 : 0.42, lw: 1.8 }
-        ];
-        for (var l = 0; l < layers.length; l++) {
-          var lay = layers[l];
-          ctx.strokeStyle = 'rgba(203,213,225,' + lay.a + ')';
-          ctx.lineWidth = lay.lw;
-          ctx.beginPath();
-          for (var i = 0; i < lay.arr.length; i++) {
-            var r = lay.arr[i];
-            ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - windAng, r.y + r.len);
-          }
-          ctx.stroke();
+      function drawFX() {
+        var activeRain = avgFrameMs > 24 ? 75 : (W < 500 ? 105 : 150);
+        var ang = game.weather === 'WIND' ? 14 : game.weather === 'STORM' ? 7 : 3;
+        ctx.save(); ctx.lineWidth = 1.25;
+        for (var i = 0; i < activeRain; i++) {
+          var r = rainPool[i];
+          ctx.strokeStyle = 'rgba(210,232,244,' + r.a + ')';
+          ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - ang, r.y + r.len); ctx.stroke();
         }
+        ctx.restore();
 
         if (game.weather === 'WIND') {
-          ctx.strokeStyle = 'rgba(186,230,253,0.22)'; ctx.lineWidth = 2;
-          for (var w = 0; w < 5; w++) {
-            var wx = ((W - (game.worldTime * 340 + w * 260)) % (W + 300) + (W + 300)) % (W + 300) - 150;
-            var wy = 80 + w * 75;
-            ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 60, wy - 14, wx + 130, wy); ctx.stroke();
-          }
           ctx.fillStyle = '#4d7c0f';
-          for (var lf = 0; lf < leaves.length; lf++) {
-            var leaf = leaves[lf];
-            ctx.save(); ctx.translate(leaf.x, leaf.y); ctx.rotate(leaf.rot);
-            ctx.beginPath(); ctx.ellipse(0, 0, leaf.sz, leaf.sz * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+          for (var li = 0; li < leaves.length; li++) {
+            var lf = leaves[li];
+            ctx.save(); ctx.translate(lf.x, lf.y); ctx.rotate(lf.rot);
+            ctx.beginPath(); ctx.ellipse(0, 0, lf.sz, lf.sz * 0.45, 0, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
         }
 
-        for (var s = 0; s < splashes.length; s++) {
-          var p = splashes[s];
+        for (var si = 0; si < splashes.length; si++) {
+          var p = splashes[si];
           ctx.fillStyle = p.color; ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
 
-        for (var ft = 0; ft < floatingTexts.length; ft++) {
-          var f = floatingTexts[ft];
+        for (var st = 0; st < steamPuffs.length; st++) {
+          var s = steamPuffs[st];
+          ctx.fillStyle = 'rgba(255,248,231,' + Math.max(0, s.a).toFixed(2) + ')';
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        for (var fi = 0; fi < floatTexts.length; fi++) {
+          var f = floatTexts[fi];
           ctx.fillStyle = f.color; ctx.globalAlpha = Math.max(0, f.life);
-          ctx.font = '800 16px -apple-system, BlinkMacSystemFont, sans-serif';
-          ctx.textAlign = 'center'; ctx.fillText(f.text, f.x, f.y);
+          ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(f.text, f.x, f.y);
         }
         ctx.globalAlpha = 1;
 
-        // Subtle screen-edge rain droplets
-        ctx.fillStyle = 'rgba(224,242,254,0.28)';
-        for (var sd = 0; sd < screenDrops.length; sd++) {
-          ctx.beginPath(); ctx.arc(screenDrops[sd].x * W, screenDrops[sd].y * H, screenDrops[sd].r, 0, Math.PI * 2); ctx.fill();
-        }
-
         if (game.lightningAlpha > 0) {
-          ctx.fillStyle = 'rgba(224,242,254,' + (game.lightningAlpha * 0.42).toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(224,242,254,' + (game.lightningAlpha * 0.4).toFixed(2) + ')';
           ctx.fillRect(0, 0, W, H);
           if (game.lightningPts.length > 1) {
             ctx.strokeStyle = 'rgba(255,255,255,' + game.lightningAlpha.toFixed(2) + ')';
@@ -2184,125 +2218,64 @@
         }
       }
 
-      function drawSteam() {
-        for (var i = 0; i < steamPuffs.length; i++) {
-          var p = steamPuffs[i];
-          ctx.fillStyle = 'rgba(255,248,231,' + Math.max(0, p.alpha).toFixed(2) + ')';
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-
-      function drawStory() {
-        var idx = game.storyIdx;
+      function renderScene(idx) {
+        var env = getEnv();
         if (idx === 0) {
-          ctx.fillStyle = safeLinGrad(ctx, 0, 0, 0, H, [[0, '#162436'], [0.65, '#2b4558'], [1, '#123328']]); ctx.fillRect(0, 0, W, H);
-          drawBoyPBR(W * 0.34, H * 0.72, game.worldTime * 9); drawWeatherFX();
+          drawBackdrop(); drawGroundAndProps();
+          drawBoy(W * 0.34, groundY, game.worldTime * 10, false); drawFX();
         } else if (idx === 1) {
-          ctx.fillStyle = safeLinGrad(ctx, 0, 0, 0, H, [[0, '#0f172a'], [1, '#1e3a5f']]); ctx.fillRect(0, 0, W, H);
-          drawAromaRibbons(); drawWeatherFX();
+          ctx.fillStyle = linGrad(ctx, 0, 0, 0, H, [[0, '#1e293b'], [1, '#334155']]); ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#475569'; ctx.fillRect(0, groundY, W, H - groundY);
+          var hx = W * 0.18, hw = W * 0.64, hy = H * 0.2;
+          ctx.fillStyle = '#7c2d12'; ctx.fillRect(hx, hy, hw, groundY - hy);
+          ctx.fillStyle = '#9a3412';
+          ctx.beginPath(); ctx.moveTo(hx - 30, hy + 18); ctx.lineTo(W * 0.5, hy - 68); ctx.lineTo(hx + hw + 30, hy + 18); ctx.closePath(); ctx.fill();
+          var dw = Math.min(130, hw * 0.34), dh = groundY - hy - 50, dx = W * 0.5 - dw * 0.5, dy = groundY - dh;
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(dx, dy, dw, dh);
+          ctx.fillStyle = '#451a03'; ctx.fillRect(dx, dy, dw * Math.max(0.08, 1 - game.doorOpen * 0.88), dh);
+          drawBoy(dx - 24, groundY, 0, true); drawFX();
         } else if (idx === 2) {
-          ctx.fillStyle = safeLinGrad(ctx, 0, 0, 0, H, [[0, '#1e293b'], [1, '#3b2416']]); ctx.fillRect(0, 0, W, H);
-          drawBoyPBR(W * 0.42, H * 0.7, game.worldTime * 7); drawWeatherFX();
+          ctx.fillStyle = linGrad(ctx, 0, 0, W, 0, [[0, '#1e3a5f'], [0.35, '#92400e'], [1, '#451a03']]); ctx.fillRect(0, 0, W, H);
+          var mx = W * 0.62, my = H * 0.58;
+          drawChrome(mx - 42, my - 30, 84, 175, 22, '#0f766e', env, { keepBase: true });
+          drawChrome(mx - 40, my - 28, 62, 130, 14, '#881337', env, { keepBase: true });
+          drawChrome(mx - 24, my - 88, 48, 48, 24, '#d4956a', env, { keepBase: true });
+          drawChrome(mx - 38, my - 10, 76, 42, 18, '#b45309', env, { phase: 0.4 });
+          drawBoy(W * 0.24, H * 0.84, 0, true); drawFX();
+        } else if (idx === 3) {
+          ctx.fillStyle = linGrad(ctx, 0, 0, W, H, [[0, '#1e293b'], [0.55, '#92400e'], [1, '#d97706']]); ctx.fillRect(0, 0, W, H);
+          var cx = W * 0.5, cy = H * 0.42, r = Math.min(W, H) * 0.2;
+          var sh = game.style === 'raincoat' ? '#f59e0b' : game.style === 'kurta' ? '#fef3c7' : game.style === 'sprinter' ? '#0f766e' : '#dc2626';
+          drawChrome(cx - r * 1.15, cy + r * 0.85, r * 2.3, r * 0.9, r * 0.4, sh, env, { keepBase: true });
+          drawChrome(cx - r, cy - r, r * 2, r * 2, r, '#d4956a', env, { phase: 0.3 });
+          ctx.fillStyle = game.style === 'raincoat' ? '#f59e0b' : '#0f172a';
+          ctx.beginPath(); ctx.arc(cx, cy - r * 0.2, r * 1.02, Math.PI, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx - r * 0.34, cy - r * 0.08, r * 0.16, 0, Math.PI * 2); ctx.arc(cx + r * 0.34, cy - r * 0.08, r * 0.16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx - r * 0.34, cy - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.arc(cx + r * 0.34, cy - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.38, r * 0.24, r * 0.17, 0, 0, Math.PI * 2); ctx.fill();
+          drawFX();
         } else {
-          ctx.fillStyle = safeLinGrad(ctx, 0, 0, 0, H, [[0, '#1c1917'], [0.5, '#78350f'], [1, '#d97706']]); ctx.fillRect(0, 0, W, H);
-          drawPBRChromeShape(W * 0.5 - 95, H * 0.48, 190, 68, 34, '#c2410c', getEnvColors(), { keepBase: false, phase: 0.4 });
-          drawSteam();
-        }
-      }
-
-      function drawScene2() {
-        ctx.fillStyle = safeLinGrad(ctx, 0, 0, 0, H, [[0, '#1e293b'], [1, '#334155']]); ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#475569'; ctx.fillRect(0, groundY, W, H - groundY);
-        var hx = W * 0.2, hw = W * 0.6, hy = H * 0.22;
-        ctx.fillStyle = '#7c2d12'; ctx.fillRect(hx, hy, hw, groundY - hy);
-        ctx.fillStyle = '#9a3412';
-        ctx.beginPath(); ctx.moveTo(hx - 35, hy + 18); ctx.lineTo(W * 0.5, hy - 70); ctx.lineTo(hx + hw + 35, hy + 18); ctx.closePath(); ctx.fill();
-        var dw = Math.min(130, hw * 0.34), dh = groundY - hy - 55, dx = W * 0.5 - dw * 0.5, dy = groundY - dh;
-        ctx.fillStyle = '#f59e0b'; ctx.fillRect(dx, dy, dw, dh);
-        ctx.fillStyle = '#451a03'; ctx.fillRect(dx, dy, dw * (1 - game.doorOpen * 0.88), dh);
-        drawBoyPBR(dx - 26, groundY, 0.2); drawWeatherFX();
-      }
-
-      function drawScene3() {
-        var env = getEnvColors();
-        ctx.fillStyle = safeLinGrad(ctx, 0, 0, W, 0, [[0, '#1e3a5f'], [0.35, '#92400e'], [1, '#451a03']]); ctx.fillRect(0, 0, W, H);
-        var mx = W * 0.62, my = H * 0.6;
-        // Mom teal & maroon saree with gold-chrome zari border
-        drawPBRChromeShape(mx - 42, my - 30, 84, 175, 22, '#0f766e', env, { keepBase: true, phase: 0.3 });
-        drawPBRChromeShape(mx - 40, my - 28, 62, 130, 14, '#881337', env, { keepBase: true, phase: 1.0 });
-        drawPBRChromeShape(mx - 24, my - 88, 48, 48, 24, '#d4956a', env, { keepBase: true, phase: 0.2 });
-        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(mx, my - 70, 24, Math.PI, Math.PI * 2); ctx.fill();
-        // PBR hammered copper biryani pot
-        drawPBRChromeShape(mx - 40, my - 10, 80, 44, 20, '#b45309', env, { phase: 0.6 });
-        drawSteam(); drawBoyPBR(W * 0.24, H * 0.84, 0);
-      }
-
-      function drawScene4() {
-        var env = getEnvColors();
-        var style = game.playerStyle || 'classic';
-        ctx.fillStyle = safeLinGrad(ctx, 0, 0, W, H, [[0, '#1e293b'], [0.55, '#92400e'], [1, '#d97706']]); ctx.fillRect(0, 0, W, H);
-        var cx = W * 0.5, cy = H * 0.44, r = Math.min(W, H) * 0.2;
-
-        // Matching shoulder collar per player style
-        var shoulderCol = style === 'raincoat' ? '#f59e0b' : style === 'kurta' ? '#fef3c7' : style === 'runner' ? '#0f766e' : '#dc2626';
-        drawPBRChromeShape(cx - r * 1.15, cy + r * 0.85, r * 2.3, r * 0.9, r * 0.4, shoulderCol, env, { keepBase: true, phase: 0.2 });
-        if (style === 'kurta') {
-          drawPBRChromeShape(cx - r * 0.72, cy + r * 0.82, r * 1.44, r * 0.26, r * 0.13, '#0f766e', env, { keepBase: true, phase: 0.5 });
-        }
-
-        // Head
-        drawPBRChromeShape(cx - r, cy - r, r * 2, r * 2, r, '#d4956a', env, { phase: 0.4 });
-
-        // Hair or yellow raincoat hood
-        if (style === 'raincoat') {
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = r * 0.24;
-          ctx.beginPath();
-          ctx.arc(cx, cy - r * 0.04, r * 1.06, Math.PI * 0.88, Math.PI * 2.12);
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx, cy - r * 0.22, r * 1.02, Math.PI, Math.PI * 2); ctx.fill();
-          if (style === 'runner') {
-            ctx.fillStyle = '#f43f5e';
-            drawRoundRect(ctx, cx - r * 1.02, cy - r * 0.54, r * 2.04, r * 0.18, r * 0.06);
-            ctx.fill();
+          ctx.fillStyle = '#1c120d'; ctx.fillRect(0, 0, W, H);
+          var wx = W * 0.2, ww = W * 0.6, wy = H * 0.07, wh = H * 0.3;
+          ctx.fillStyle = '#2c4257'; ctx.fillRect(wx, wy, ww, wh);
+          ctx.strokeStyle = 'rgba(210,234,244,0.4)'; ctx.lineWidth = 1.5;
+          for (var wi = 0; wi < winDrops.length; wi++) {
+            var wd = winDrops[wi];
+            ctx.beginPath(); ctx.moveTo(wx + wd.x * ww, Math.max(wy, wy + wd.y * wh - wd.trail)); ctx.lineTo(wx + wd.x * ww, wy + wd.y * wh); ctx.stroke();
           }
+          ctx.strokeStyle = '#3f2314'; ctx.lineWidth = 10; ctx.strokeRect(wx, wy, ww, wh);
+          ctx.fillStyle = '#3b1e0f'; ctx.fillRect(0, H * 0.5, W, H * 0.5);
+          var px = W * 0.5, py = H * 0.5, pr = Math.min(150, W * 0.33);
+          ctx.fillStyle = radGrad(ctx, px - pr * 0.2, py, 16, px, py + 20, pr, [[0, '#fde68a'], [0.55, '#b45309'], [1, '#78350f']]);
+          ctx.beginPath(); ctx.ellipse(px, py + 24, pr, pr * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(px, py - 4, pr * 0.88, pr * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+          for (var i = 0; i < 20; i++) {
+            var ang = (i / 20) * Math.PI * 2, dst = (0.2 + (i % 3) * 0.24) * pr * 0.7;
+            ctx.fillStyle = i % 4 === 0 ? '#9a3412' : i % 3 === 0 ? '#15803d' : '#f59e0b';
+            ctx.beginPath(); ctx.ellipse(px + Math.cos(ang) * dst, py - 4 + Math.sin(ang) * dst * 0.35, i % 4 === 0 ? 13 : 8, 5, ang, 0, Math.PI * 2); ctx.fill();
+          }
+          drawFX();
         }
-
-        // Wide happily shocked eyes + sparkling highlights
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(cx - r * 0.34, cy - r * 0.08, r * 0.16, 0, Math.PI * 2); ctx.arc(cx + r * 0.34, cy - r * 0.08, r * 0.16, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(cx - r * 0.34, cy - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.arc(cx + r * 0.34, cy - r * 0.08, r * 0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(cx - r * 0.3, cy - r * 0.12, r * 0.03, 0, Math.PI * 2); ctx.arc(cx + r * 0.38, cy - r * 0.12, r * 0.03, 0, Math.PI * 2); ctx.fill();
-
-        // Happy cheeks & amazed open grin
-        ctx.fillStyle = 'rgba(239,68,68,0.28)';
-        ctx.beginPath(); ctx.ellipse(cx - r * 0.56, cy + r * 0.18, r * 0.16, r * 0.09, 0, 0, Math.PI * 2); ctx.ellipse(cx + r * 0.56, cy + r * 0.18, r * 0.16, r * 0.09, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.38, r * 0.24, r * 0.18, 0, 0, Math.PI * 2); ctx.fill();
-
-        // Glistening raindrops
-        ctx.fillStyle = 'rgba(224,242,254,0.68)';
-        ctx.beginPath(); ctx.arc(cx - r * 0.62, cy + r * 0.05, r * 0.035, 0, Math.PI * 2); ctx.arc(cx + r * 0.66, cy + r * 0.14, r * 0.03, 0, Math.PI * 2); ctx.fill();
-        drawSteam();
-      }
-
-      function drawScene5() {
-        ctx.fillStyle = '#1c120d'; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#2c4257'; ctx.fillRect(W * 0.2, H * 0.08, W * 0.6, H * 0.32);
-        ctx.strokeStyle = '#3f2314'; ctx.lineWidth = 10; ctx.strokeRect(W * 0.2, H * 0.08, W * 0.6, H * 0.32);
-        ctx.fillStyle = '#3b1e0f'; ctx.fillRect(0, H * 0.54, W, H * 0.46);
-        var px = W * 0.5, py = H * 0.55, pr = Math.min(160, W * 0.32);
-        ctx.fillStyle = safeRadGrad(ctx, px - pr * 0.2, py, 20, px, py + 20, pr * 1.1, [[0, '#fde68a'], [0.55, '#b45309'], [1, '#78350f']]);
-        ctx.beginPath(); ctx.ellipse(px, py + 26, pr, pr * 0.52, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(px, py - 4, pr * 0.88, pr * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-        for (var i = 0; i < 18; i++) {
-          var ang = (i / 18) * Math.PI * 2, dist = (0.2 + (i % 3) * 0.22) * pr * 0.72;
-          ctx.fillStyle = i % 3 === 0 ? '#9a3412' : i % 3 === 1 ? '#15803d' : '#f59e0b';
-          ctx.beginPath(); ctx.ellipse(px + Math.cos(ang) * dist, py - 4 + Math.sin(ang) * dist * 0.36, i % 3 === 0 ? 14 : 9, 6, ang, 0, Math.PI * 2); ctx.fill();
-        }
-        drawSteam();
       }
 
       /* ---------------------------------------------------------------------
@@ -2312,26 +2285,27 @@
       function frame(ts) {
         try {
           if (!lastTs) lastTs = ts;
-          var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+          var raw = (ts - lastTs) / 1000;
           lastTs = ts;
+          avgFrameMs = avgFrameMs * 0.9 + (raw * 1000) * 0.1;
+          var dt = Math.min(0.05, Math.max(0.001, raw));
+
           update(dt);
 
           ctx.save();
           if (game.shakeTimer > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
 
-          if (game.mode === 'STORY') drawStory();
-          else if (game.mode === 'SCENE') {
-            if (game.scene === 2) drawScene2();
-            else if (game.scene === 3) drawScene3();
-            else if (game.scene === 4) drawScene4();
-            else drawScene5();
-          } else {
+          if (game.mode === 'SCENE') renderScene(game.sceneIdx);
+          else if (game.mode === 'STORY') renderScene(game.storyIdx === 0 ? 0 : game.storyIdx === 2 ? 2 : game.storyIdx === 3 ? 4 : 0);
+          else {
             drawBackdrop();
-            drawAromaRibbons();
-            drawGround();
-            drawObstaclesAndStars();
-            drawBoyPBR(player.x, player.y, player.runPhase);
-            drawWeatherFX();
+            drawGroundAndProps();
+            drawBoy(player.x, player.y, player.runPhase, game.mode === 'TITLE');
+            drawFX();
+          }
+
+          if (grainPat) {
+            ctx.save(); ctx.globalAlpha = 0.2; ctx.fillStyle = grainPat; ctx.fillRect(0, 0, W, H); ctx.restore();
           }
           ctx.restore();
         } catch (err) {
@@ -2344,7 +2318,7 @@
       function bootstrap() {
         try {
           resizeCanvas();
-          initParticles();
+          seedParticles();
           resetWorld();
           showTitle();
           window.addEventListener('resize', resizeCanvas);
