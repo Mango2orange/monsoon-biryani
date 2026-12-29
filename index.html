@@ -1,0 +1,734 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1320" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1320'/%3E%3Cpath d='M14 35c0 12 8 18 18 18s18-6 18-18H14z' fill='%23d97706' stroke='%23fde68a' stroke-width='2'/%3E%3Cellipse cx='32' cy='35' rx='18' ry='6' fill='%23fef3c7'/%3E%3Cpath d='M23 23c0-5 4-6 4-10M32 24c0-5 4-6 4-10M41 23c0-5 4-6 4-10' stroke='%23fff8e1' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <title>Monsoon Biryani: Storm Run — Endless Race Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1320;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #game-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0f1a2b;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    #error-banner {
+      display: none;
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 9999;
+      background: rgba(153, 27, 27, 0.96);
+      color: #fef2f2;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      border: 1px solid #f87171;
+      word-break: break-word;
+    }
+
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0) 56%, rgba(4, 9, 17, 0.56) 100%);
+      z-index: 2;
+    }
+
+    /* HUD */
+    #hud {
+      display: none;
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 12;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 6px calc(10px + env(safe-area-inset-left, 0px));
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(11, 19, 32, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      white-space: nowrap;
+    }
+
+    button.pill {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    button.pill:active {
+      transform: scale(0.93);
+    }
+
+    #hud-dist {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #hud-tier {
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+      font-size: 11px;
+    }
+
+    #weather-pill.windy {
+      border-color: rgba(103, 232, 249, 0.65);
+      color: #cffafe;
+      background: rgba(12, 74, 110, 0.8);
+    }
+
+    .surge-bar-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(11, 19, 32, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fef3c7;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.22);
+    }
+
+    .surge-bar-wrap.ready {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.55);
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .surge-track {
+      width: clamp(64px, 15vw, 120px);
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .surge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #fb923c);
+      transition: width 0.1s linear;
+    }
+
+    /* Non-blocking Toast / New Record Banner */
+    #banner-toast {
+      display: none;
+      pointer-events: none;
+      position: absolute;
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(180, 83, 9, 0.92));
+      border: 1.5px solid #fef08a;
+      color: #fffbeb;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 18px rgba(251, 191, 36, 0.45);
+      white-space: nowrap;
+    }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      display: none;
+      pointer-events: none;
+      position: absolute;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      left: calc(14px + env(safe-area-inset-left, 0px));
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      z-index: 14;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .touch-right {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      touch-action: none;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(11, 19, 32, 0.56);
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+      cursor: pointer;
+    }
+
+    .touch-btn .sym {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .touch-btn.duck {
+      width: 78px;
+      height: 78px;
+    }
+
+    .touch-btn.surge {
+      width: 68px;
+      height: 68px;
+      background: rgba(14, 116, 144, 0.5);
+      border-color: rgba(125, 211, 252, 0.5);
+      opacity: 0.62;
+    }
+
+    .touch-btn.surge.ready {
+      opacity: 1;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.85), rgba(234, 88, 12, 0.85));
+      border-color: #fef08a;
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.65);
+    }
+
+    .touch-btn.jump {
+      width: 88px;
+      height: 88px;
+      background: rgba(217, 119, 6, 0.54);
+      border-color: rgba(253, 230, 138, 0.82);
+    }
+
+    .touch-btn:active, .touch-btn.active {
+      transform: scale(0.92);
+      filter: brightness(1.2);
+    }
+
+    /* Fullscreen Overlays */
+    .overlay {
+      display: none;
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      align-items: center;
+      justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      background: rgba(7, 12, 20, 0.44);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 468px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: rgba(11, 19, 32, 0.84);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 22px;
+      padding: 18px 18px;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .title-main {
+      font-size: clamp(24px, 6vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 52%, #ea580c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.08;
+      margin-bottom: 4px;
+    }
+
+    .title-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #67e8f9;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .title-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.42;
+      margin-bottom: 10px;
+    }
+
+    .picker-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+      margin: 6px 0 6px;
+    }
+
+    .style-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 390px) {
+      .style-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .style-btn {
+      padding: 7px 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .style-btn .s-ico { font-size: 15px; line-height: 1.1; }
+    .style-btn.active {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.58), rgba(217, 119, 6, 0.42));
+      color: #fef3c7;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.32);
+    }
+
+    .finish-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .finish-btn {
+      padding: 7px 5px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .finish-btn.active {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.45), rgba(14, 116, 144, 0.45));
+      color: #fef3c7;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #fff;
+      background: linear-gradient(135deg, #d97706 0%, #ea580c 58%, #b45309 100%);
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.42);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f1f5f9;
+      background: rgba(30, 41, 59, 0.82);
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .btn-row .btn-secondary { margin-bottom: 0; }
+
+    .scene-strip {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .scene-pill-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      background: rgba(30, 41, 59, 0.84);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .best-line {
+      font-size: 11px;
+      color: #fde68a;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .hints {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* 4-Panel Intro Story */
+    #story-overlay {
+      display: none;
+      pointer-events: auto;
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+    }
+
+    .story-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-badge {
+      background: rgba(11, 19, 32, 0.8);
+      border: 1px solid rgba(253, 230, 138, 0.38);
+      color: #fde68a;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    #btn-skip-story {
+      pointer-events: auto;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: 2px solid #fef3c7;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .story-bottom {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(11, 19, 32, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: 20px;
+      padding: 15px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
+    }
+
+    .story-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    #story-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #ea580c);
+    }
+
+    #story-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 4px;
+    }
+
+    #story-caption {
+      font-size: 13px;
+      line-height: 1.48;
+      color: #f1f5f9;
+      margin-bottom: 11px;
+    }
+
+    .story-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-dots { display: flex; gap: 8px; }
+    .story-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+    }
+    .story-dot.active { background: #fbbf24; transform: scale(1.25); }
+
+    #btn-story-next {
+      width: auto;
+      min-width: 124px;
+      margin-bottom: 0;
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+
+    /* Scene 2–5 Viewer Bar (On-Demand Only) */
+    #scene-bar {
+      display: none;
+      pointer-events: auto;
+      position: absolute;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      width: calc(100% - 26px);
+      max-width: 560px;
+      background: rgba(11, 19, 32, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 20px;
+      padding: 13px 16px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
+    }
+
+    #scene-caption {
+      font-size: 13px;
+      color: #fef3c7;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 8px;
+      margin: 0 0 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .scene-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .scene-actions button {
+      width: auto;
+      min-width: 124px;
+      margin-bottom: 0;
+      padding: 10px 15px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="gameCanvas"></canvas>
+    <div id="vignette"></div>
+    <div id="error-banner"></div>
+
+    <!-- Endless Race HUD -->
+    <div id="hud">
+      <div class="hud-group">
+        <div class="pill" id="hud-dist">0 m</div>
+        <div class="pill" id="hud-score">PTS 0</div>
+        <div class="pill" id="hud-hearts">❤️❤️❤️</div>
+        <div class="pill" id="hud-stars">⭐ 0</div>
+      </div>
+      <div class="hud-center">
+        <div class="surge-bar-wrap" id="surge-wrap">
+          <span>🔥 AROMA SURGE</span>
+          <div class="surge-track"><div class="surge-fill" id="surge-fill"></div></div>
+          <span id="surge-pct">0%</span>
+        </div>
+        <div class="hud-group" style="justify-content:center;">
+          <div class="pill" id="hud-tier">T1 Monsoon Start · 1x</div>
+          <div class="pill" id="weather-pill">⛈️ STORM · ⛅</div>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button class="pill" id="btn-style-hud" type="button" title="Cycle Player Style">👦 Classic</button>
+        <button class="pill" id="btn-finish-hud" type="button" title="Cycle PBR Chrome Finish">Wet Chrome</button>
+        <button class="pill" id="btn-mute" type="button" title="Toggle Audio">🔊</button>
+        <button class="pill" id="btn-pause" type="button" title="Pause">⏸</button>
+      </div>
+    </div>
+
+    <!-- Non-blocking New Record / Tier-Up / Surge Banner -->
+    <div id="banner-toast">🏆 NEW RECORD!</div>
+
+    <!-- Android Mobile Touch Controls -->
+    <div id="touch-controls">
+      <button class="touch-btn duck" id="btn-duck" type="button">
+        <span class="sym">⬇️</span>
+        <span>DUCK</span>
+      </button>
+      <div class="touch-right">
+        <button class="touch-btn surge" id="btn-surge" type="button">
+          <span class="sym">🔥</span>
+          <span>SURGE</span>
+        </button>
+        <button class="touch-btn jump" id="btn-jump" type="button">
+          <span class="sym">⬆️</span>
+          <span>JUMP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Title Screen -->
+    <div class="overlay" id="title-overlay">
+      <div class="card">
+        <div class="title-main">MONSOON BIRYANI</div>
+        <div class="title-tag">Endless Race Edition · PBR Chrome</div>
+        <div class="title-sub">
+          No finish line, no countdown — chase the glowing golden biryani aroma ribbons toward Mom's lantern shimmering forever on the monsoon horizon!
+        </div>
+
+        <div class="picker-label">Player Style</div>
+        <div class="style-row" id="title-style-row">
+          <button class="style-btn active" data-style="classic" type="button"><span class="s-ico">👦</span><span>Classic</span></button>
+          <button class="style-btn" data-style="raincoat" type="button"><span class="s-ico">🧥</span><span>Raincoat</span></button>
+          <button class="style-btn" data-style="kurta" type="button"><span class="s-ico">🧣</span><span>Kurta</span></button>
+          <button class="style-btn" data-style="runner" type="button"><span class="s-ico">⚡</span><span>Sprinter</span></button>
+        </div>
+
+        <div class="picker-label">PBR Chrome Finish</div>
+        <div class="finish-row" id="title-finish-row">
+          <button class="finish-btn active" data-finish="wet" type="button">Wet Chrome Tee</button>
+          <button class="finish-btn" data-finish="liquid" type="button">Liquid Chrome</button>
+          <button class="finish-btn" data-finish="copper" type="button">Copper-Gold</button>
+       
