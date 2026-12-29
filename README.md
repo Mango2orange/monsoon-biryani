@@ -6,7 +6,7 @@ Add Monsoon Biryani Storm Run game
 
 A self-contained HTML5 Canvas 2D endless runner and interactive story set in an Indian village during the monsoon, built for desktop browsers and Android mobile.
 
-**Play Live:** https://<your-username>.github.io/monsoon-biryani/
+**Play Live:** https://mango2orange.github.io/monsoon-biryani/
 
 ## Features
 - **4-Panel Animated Intro Story** with a **SKIP STORY** button (`Esc` / `S` on desktop)
